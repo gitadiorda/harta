@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ImoGuide — ghidul tau imobiliar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════
+   BRAND TOKENS
+═══════════════════════════════════════════════ */
+:root{
+  --navy:     #0B1D35;
+  --navy2:    #142844;
+  --navy3:    #1C3458;
+  --gold:     #C4903A;
+  --gold2:    #D4A855;
+  --gold-lt:  #F5E6C8;
+  --gold-pale:#FBF4E8;
+  --cream:    #F9F6F1;
+  --warm:     #F0E8DA;
+  --warm2:    #E8DDD0;
+  --text:     #1A1A2E;
+  --muted:    #7A7A8C;
+  --border:   #E4DDD3;
+  --white:    #FFFFFF;
+  --serif:    'Cormorant Garamond',Georgia,serif;
+  --sans:     'DM Sans','Helvetica Neue',sans-serif;
+  --ease:     cubic-bezier(.4,0,.2,1);
+  --tr:       .28s cubic-bezier(.4,0,.2,1);
+  --shadow-sm:0 1px 4px rgba(11,29,53,.07);
+  --shadow:   0 4px 20px rgba(11,29,53,.10);
+  --shadow-lg:0 12px 48px rgba(11,29,53,.14);
+}
+
+/* ═══════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px;-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);color:var(--text);background:var(--cream);overflow-x:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{text-decoration:none;color:inherit}
+ul{list-style:none}
+img,svg{display:block;max-width:100%}
+button{font-family:var(--sans);cursor:pointer}
+
+/* ═══════════════════════════════════════════════
+   UTILITY
+═══════════════════════════════════════════════ */
+.container{width:100%;max-width:1240px;margin-inline:auto;padding-inline:clamp(1.25rem,4vw,2.5rem)}
+.section{padding:clamp(4.5rem,9vw,8rem) 0}
+.section-tag{display:inline-flex;align-items:center;gap:.55rem;font-size:.7rem;font-weight:700;color:var(--gold);letter-spacing:.14em;text-transform:uppercase;margin-bottom:.9rem}
+.section-tag::before{content:'';display:block;width:24px;height:1.5px;background:var(--gold)}
+.section-title{font-family:var(--serif);font-size:clamp(2rem,4.2vw,3.4rem);font-weight:400;line-height:1.1;letter-spacing:-.025em;color:var(--navy);margin-bottom:1rem}
+.section-title em{font-style:italic;color:var(--gold)}
+.section-sub{font-size:.97rem;color:var(--muted);line-height:1.8;max-width:520px;font-weight:300}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal.visible{opacity:1;transform:none}
+.btn-primary{display:inline-flex;align-items:center;gap:.6rem;background:var(--gold);color:var(--navy);padding:.85rem 2rem;border-radius:3rem;font-weight:700;font-size:.85rem;letter-spacing:.05em;text-transform:uppercase;transition:all var(--tr);box-shadow:0 4px 20px rgba(196,144,58,.3);border:none}
+.btn-primary:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 8px 32px rgba(196,144,58,.4)}
+.btn-outline{display:inline-flex;align-items:center;gap:.6rem;border:1.5px solid rgba(255,255,255,.25);color:rgba(255,255,255,.85);padding:.85rem 1.8rem;border-radius:3rem;font-weight:500;font-size:.85rem;letter-spacing:.03em;transition:all var(--tr);background:transparent}
+.btn-outline:hover{border-color:rgba(255,255,255,.65);color:#fff;background:rgba(255,255,255,.07)}
+
+/* brand-bar removed in v2.3 */
+
+/* ═══════════════════════════════════════════════
+   NAVBAR
+═══════════════════════════════════════════════ */
+#nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:.85rem 0;transition:all var(--tr)}
+#nav.scrolled{background:rgba(11,29,53,.96);backdrop-filter:blur(16px);box-shadow:0 2px 32px rgba(0,0,0,.22);padding:.55rem 0}
+.nav-inner{display:flex;align-items:center;gap:1.5rem}
+
+/* ─── LOGO MARK (enhanced) ─── */
+.nav-logo{display:flex;align-items:center;gap:.75rem;margin-right:auto}
+.logo-mark{position:relative;width:44px;height:44px;flex-shrink:0}
+.wordmark{font-family:var(--serif);font-size:1.5rem;font-weight:600;color:#fff;letter-spacing:-.02em;line-height:1}
+.wordmark span{color:var(--gold)}
+.wordmark sub{font-family:var(--sans);font-size:.52rem;font-weight:600;letter-spacing:.12em;color:rgba(255,255,255,.4);display:block;text-transform:uppercase;font-style:normal}
+
+.nav-links{display:flex;align-items:center;gap:1.75rem}
+.nav-links a{font-size:.78rem;font-weight:500;color:rgba(255,255,255,.65);letter-spacing:.07em;text-transform:uppercase;transition:color var(--tr);white-space:nowrap}
+.nav-links a:hover{color:var(--gold)}
+.nav-cta{background:var(--gold);color:var(--navy);padding:.5rem 1.4rem;border-radius:3rem;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;transition:all var(--tr);white-space:nowrap;border:none}
+.nav-cta:hover{background:var(--gold2);transform:translateY(-1px)}
+/* Overlay top bar */
+.mob-overlay-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.85rem clamp(1.5rem,6vw,3rem);
+  border-bottom:1px solid rgba(255,255,255,.07);
+  flex-shrink:0;position:relative;z-index:1;
+}
+.mob-overlay-gold-bar{height:2px;background:linear-gradient(90deg,#C4903A,#D4A855 50%,transparent);flex-shrink:0;}
+
+/* × close button inside overlay */
+.mob-close-btn{
+  width:40px;height:40px;background:rgba(255,255,255,.07);
+  border:1.5px solid rgba(255,255,255,.14);border-radius:8px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  position:relative;flex-shrink:0;
+  transition:background var(--tr),border-color var(--tr);
+}
+.mob-close-btn:hover{background:rgba(196,144,58,.15);border-color:rgba(196,144,58,.4)}
+.mob-close-btn span{
+  display:block;width:16px;height:1.5px;background:#fff;border-radius:2px;
+  position:absolute;left:50%;transition:background .2s;
+}
+.mob-close-btn span:nth-child(1){transform:translateX(-50%) rotate(45deg)}
+.mob-close-btn span:nth-child(2){transform:translateX(-50%) rotate(-45deg)}
+.mob-close-btn:hover span{background:var(--gold)}
+
+/* Stagger for overlay header */
+.mob-overlay-head{
+  opacity:0;transform:translateY(-10px);
+  transition:opacity .3s .05s var(--ease),transform .3s .05s var(--ease);
+}
+.mob-overlay.open .mob-overlay-head{opacity:1;transform:translateY(0)}
+
+/* ─── BURGER MENU — MOBILE ─── */
+.hamburger{
+  display:none;flex-direction:column;justify-content:center;
+  gap:0;width:40px;height:40px;cursor:pointer;
+  background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);
+  border-radius:8px;padding:0;flex-shrink:0;position:relative;z-index:1200;
+  transition:background var(--tr),border-color var(--tr);
+}
+.hamburger:hover{background:rgba(196,144,58,.15);border-color:rgba(196,144,58,.4)}
+.hamburger span{
+  display:block;width:18px;height:1.5px;background:#fff;border-radius:2px;
+  position:absolute;left:50%;transform:translateX(-50%);
+  transition:transform .35s var(--ease),opacity .25s,top .35s var(--ease),background .2s;
+}
+.hamburger span:nth-child(1){top:12px}
+.hamburger span:nth-child(2){top:19px}
+.hamburger span:nth-child(3){top:26px}
+/* Open state — morphs to × */
+.hamburger.open span:nth-child(1){top:19px;transform:translateX(-50%) rotate(45deg);background:var(--gold)}
+.hamburger.open span:nth-child(2){opacity:0;transform:translateX(calc(-50% + 8px))}
+.hamburger.open span:nth-child(3){top:19px;transform:translateX(-50%) rotate(-45deg);background:var(--gold)}
+.hamburger.open{background:rgba(196,144,58,.12);border-color:rgba(196,144,58,.35)}
+
+/* Full-screen overlay */
+.mob-overlay{
+  position:fixed;inset:0;z-index:1100;
+  background:linear-gradient(150deg,var(--navy) 0%,#0D2245 100%);
+  display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;
+  transition:opacity .38s var(--ease);
+  overflow:hidden;
+}
+.mob-overlay.open{opacity:1;pointer-events:all}
+
+/* Decorative bg */
+.mob-overlay::before{
+  content:'';position:absolute;bottom:-80px;right:-80px;
+  width:320px;height:320px;border-radius:50%;
+  border:1px solid rgba(196,144,58,.08);pointer-events:none;
+}
+.mob-overlay::after{
+  content:'';position:absolute;top:-40px;left:-40px;
+  width:200px;height:200px;border-radius:50%;
+  border:1px solid rgba(196,144,58,.06);pointer-events:none;
+}
+
+.mob-nav{
+  flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:2rem clamp(1.5rem,6vw,3rem);position:relative;z-index:1;
+}
+
+/* Staggered nav links */
+.mob-nav a{
+  display:flex;align-items:center;gap:1rem;
+  font-family:var(--serif);font-size:clamp(1.6rem,6vw,2.4rem);font-weight:400;
+  color:rgba(255,255,255,.55);letter-spacing:-.02em;
+  padding:.6rem 0;border-bottom:1px solid rgba(255,255,255,.06);
+  text-decoration:none;
+  opacity:0;transform:translateX(-22px);
+  transition:color var(--tr),transform var(--tr);
+}
+.mob-overlay.open .mob-nav a{opacity:1;transform:translateX(0)}
+.mob-overlay.open .mob-nav a:nth-child(1){transition-delay:.08s}
+.mob-overlay.open .mob-nav a:nth-child(2){transition-delay:.13s}
+.mob-overlay.open .mob-nav a:nth-child(3){transition-delay:.18s}
+.mob-overlay.open .mob-nav a:nth-child(4){transition-delay:.23s}
+.mob-overlay.open .mob-nav a:nth-child(5){transition-delay:.28s}
+.mob-overlay.open .mob-nav a:nth-child(6){transition-delay:.33s}
+.mob-nav a:last-child{border:none}
+.mob-nav a:hover{color:#fff}
+.mob-nav a .mob-num{
+  font-family:var(--sans);font-size:.68rem;font-weight:700;color:var(--gold);
+  letter-spacing:.1em;width:24px;flex-shrink:0;opacity:.7;
+}
+.mob-nav a:hover .mob-num{opacity:1}
+.mob-nav a em{font-style:italic;color:var(--gold)}
+
+/* CTA inside overlay */
+.mob-cta-wrap{
+  padding:1.5rem clamp(1.5rem,6vw,3rem) 2.5rem;
+  position:relative;z-index:1;border-top:1px solid rgba(255,255,255,.08);
+  opacity:0;transform:translateY(12px);
+  transition:opacity .35s .38s var(--ease),transform .35s .38s var(--ease);
+}
+.mob-overlay.open .mob-cta-wrap{opacity:1;transform:translateY(0)}
+.mob-cta{
+  display:flex;align-items:center;justify-content:center;gap:.6rem;
+  background:var(--gold);color:var(--navy);padding:1rem 2rem;border-radius:3rem;
+  font-weight:700;font-size:.9rem;letter-spacing:.04em;text-transform:uppercase;
+  text-decoration:none;width:100%;
+}
+.mob-contact-row{
+  display:flex;justify-content:center;gap:1.5rem;margin-top:1rem;flex-wrap:wrap;
+}
+.mob-contact-row a{font-size:.78rem;color:rgba(255,255,255,.35);text-decoration:none;transition:color var(--tr)}
+.mob-contact-row a:hover{color:var(--gold)}
+
+/* ═══════════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════════ */
+#hero{position:relative;min-height:100vh;display:flex;align-items:center;background:linear-gradient(150deg,var(--navy) 0%,#0D2040 50%,#0A1B30 100%);overflow:hidden;padding-top:80px}
+
+/* Grain texture overlay */
+#hero::after{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:.025;pointer-events:none;z-index:1}
+
+.hero-mesh{position:absolute;inset:0;pointer-events:none;z-index:0}
+.hero-content{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;padding:4rem 0 5rem}
+
+.hero-eyebrow{display:inline-flex;align-items:center;gap:.6rem;background:rgba(196,144,58,.12);border:1px solid rgba(196,144,58,.28);border-radius:3rem;padding:.42rem 1.1rem;margin-bottom:1.8rem;font-size:.72rem;font-weight:700;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;animation:fadeUp .8s both}
+.hero-eyebrow-dot{width:5px;height:5px;background:var(--gold);border-radius:50%;animation:blink 2.2s infinite}
+.hero-h1{font-family:var(--serif);font-size:clamp(3.2rem,5.5vw,5.8rem);font-weight:300;color:#fff;line-height:1.04;letter-spacing:-.03em;animation:fadeUp .9s .1s both}
+.hero-h1 em{font-style:italic;color:var(--gold);display:block}
+.hero-h1 strong{font-weight:600}
+.hero-desc{font-size:1.02rem;color:rgba(255,255,255,.55);line-height:1.8;max-width:460px;margin:1.5rem 0 2.5rem;font-weight:300;animation:fadeUp 1s .2s both}
+.hero-btns{display:flex;align-items:center;flex-wrap:wrap;gap:1rem;animation:fadeUp 1s .3s both}
+.hero-trust{display:flex;align-items:center;gap:.85rem;margin-top:2.5rem;animation:fadeUp 1s .4s both}
+.trust-avatars{display:flex}
+.trust-avatars .av{width:32px;height:32px;border-radius:50%;border:2px solid var(--navy);margin-right:-8px;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;color:#fff}
+.trust-text{font-size:.78rem;color:rgba(255,255,255,.45);line-height:1.4}
+.trust-text strong{color:rgba(255,255,255,.8);font-weight:600}
+
+/* Hero right — illustration + card */
+.hero-right{position:relative;animation:fadeUp .9s .35s both}
+
+/* ─── Stats strip ─── */
+#stats{background:var(--gold)}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);padding:.5rem 0}
+.stat-cell{text-align:center;padding:1.6rem 1rem;position:relative}
+.stat-cell+.stat-cell::before{content:'';position:absolute;left:0;top:20%;height:60%;width:1px;background:rgba(11,29,53,.18)}
+.stat-n{font-family:var(--serif);font-size:2.6rem;font-weight:600;color:var(--navy);line-height:1}
+.stat-l{font-size:.73rem;color:rgba(11,29,53,.6);font-weight:600;margin-top:.3rem;letter-spacing:.05em}
+
+/* ═══════════════════════════════════════════════
+   BRAND IDENTITY SHOWCASE
+═══════════════════════════════════════════════ */
+#brand{background:var(--navy);padding:clamp(4rem,8vw,7rem) 0;overflow:hidden}
+.brand-showcase{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+.brand-left .section-title{color:#fff}
+.brand-left .section-sub{color:rgba(255,255,255,.45)}
+.brand-palette{display:flex;gap:.75rem;margin-top:2rem;flex-wrap:wrap}
+.swatch{border-radius:.65rem;overflow:hidden;flex:1;min-width:80px}
+.swatch-color{height:64px}
+.swatch-label{background:rgba(255,255,255,.06);padding:.5rem .75rem;font-size:.7rem;color:rgba(255,255,255,.55);font-weight:600;letter-spacing:.04em}
+.brand-type-demo{margin-top:2rem;padding:1.5rem;background:rgba(255,255,255,.04);border-radius:1rem;border:1px solid rgba(255,255,255,.08)}
+.brand-type-demo .serif-demo{font-family:var(--serif);font-size:2.2rem;color:#fff;font-weight:400;line-height:1.1}
+.brand-type-demo .sans-demo{font-size:.78rem;color:var(--gold);letter-spacing:.14em;font-weight:600;text-transform:uppercase;margin-top:.5rem}
+
+/* Logo system grid */
+.logo-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.logo-variant{border-radius:1rem;padding:2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;min-height:140px;position:relative;overflow:hidden}
+.logo-variant.light{background:#fff}
+.logo-variant.dark{background:var(--navy2)}
+.logo-variant.gold{background:var(--gold)}
+.logo-variant.cream{background:var(--cream)}
+.logo-variant-label{font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;position:absolute;bottom:.75rem;right:.85rem;opacity:.45}
+
+/* Icon grid */
+.icon-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-top:1.5rem}
+.icon-item{background:rgba(255,255,255,.05);border-radius:.85rem;padding:1rem;text-align:center;border:1px solid rgba(255,255,255,.08)}
+.icon-item svg{margin:0 auto .5rem}
+.icon-item span{font-size:.65rem;color:rgba(255,255,255,.4);display:block;letter-spacing:.06em}
+
+/* ═══════════════════════════════════════════════
+   SERVICES — with big SVG illustrations
+═══════════════════════════════════════════════ */
+#services{background:#fff}
+.services-intro{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;margin-bottom:4rem}
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.svc{padding:2.25rem;border-radius:1.5rem;border:1.5px solid var(--border);background:#fff;transition:all var(--tr);position:relative;overflow:hidden;cursor:default}
+.svc::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--gold-pale) 0%,transparent 60%);opacity:0;transition:opacity var(--tr)}
+.svc:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);border-color:var(--gold-lt)}
+.svc:hover::after{opacity:1}
+.svc-illus{width:100%;height:110px;margin-bottom:1.5rem;position:relative;z-index:1}
+.svc-illus svg{width:100%;height:100%}
+.svc-name{font-family:var(--serif);font-size:1.25rem;font-weight:600;color:var(--navy);margin-bottom:.6rem;position:relative;z-index:1;line-height:1.25}
+.svc-desc{font-size:.84rem;color:var(--muted);line-height:1.72;font-weight:300;position:relative;z-index:1}
+.svc-cta{display:inline-flex;align-items:center;gap:.35rem;margin-top:1.15rem;font-size:.75rem;font-weight:700;color:var(--gold);letter-spacing:.05em;text-transform:uppercase;position:relative;z-index:1;transition:gap var(--tr)}
+.svc:hover .svc-cta{gap:.6rem}
+
+/* ═══════════════════════════════════════════════
+   ILLUSTRATED FEATURE SECTIONS
+═══════════════════════════════════════════════ */
+.feature-row{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+.feature-row.reverse{direction:rtl}
+.feature-row.reverse > *{direction:ltr}
+
+/* ═══════════════════════════════════════════════
+   PROCESS
+═══════════════════════════════════════════════ */
+#process{background:var(--navy);overflow:hidden;position:relative}
+#process::before{content:'';position:absolute;top:-80px;right:-120px;width:500px;height:500px;border-radius:50%;border:1px solid rgba(196,144,58,.08);pointer-events:none}
+#process::after{content:'';position:absolute;bottom:-100px;left:-80px;width:400px;height:400px;border-radius:50%;border:1px solid rgba(196,144,58,.06);pointer-events:none}
+#process .section-title{color:#fff}
+#process .section-sub{color:rgba(255,255,255,.4);text-align:center;margin-inline:auto}
+.process-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:3.5rem;position:relative}
+.process-connector{position:absolute;top:3.4rem;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,rgba(196,144,58,.35) 20%,rgba(196,144,58,.35) 80%,transparent);pointer-events:none}
+.pstep{text-align:center;position:relative}
+.pstep-icon{width:52px;height:52px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;margin:0 auto 1.6rem;position:relative;z-index:1;box-shadow:0 0 0 10px rgba(196,144,58,.1),0 0 0 20px rgba(196,144,58,.05)}
+.pstep-n{font-family:var(--serif);font-size:1.25rem;font-weight:700;color:var(--navy)}
+.pstep-title{font-family:var(--serif);font-size:1.1rem;font-weight:600;color:#fff;margin-bottom:.65rem}
+.pstep-desc{font-size:.8rem;color:rgba(255,255,255,.4);line-height:1.72;font-weight:300}
+
+/* ═══════════════════════════════════════════════
+   ★★★ CHECKLIST SECTION ★★★
+═══════════════════════════════════════════════ */
+#checklist{background:var(--cream)}
+.cl-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:2.5rem 0 2rem;background:var(--warm);border-radius:1rem;padding:.4rem}
+.cl-tab{flex:1;min-width:160px;padding:.75rem 1rem;border:none;border-radius:.75rem;font-family:var(--sans);font-size:.8rem;font-weight:600;color:var(--muted);background:transparent;cursor:pointer;transition:all var(--tr);display:flex;align-items:center;justify-content:center;gap:.5rem;text-align:center;line-height:1.3}
+.cl-tab .tab-icon{font-size:1.1rem;flex-shrink:0}
+.cl-tab.active{background:#fff;color:var(--navy);box-shadow:var(--shadow-sm);transform:none}
+.cl-tab.active .tab-label{color:var(--gold)}
+.tab-label{display:block;font-size:.68rem;letter-spacing:.04em;margin-top:1px}
+
+.cl-panels{position:relative}
+.cl-panel{display:none;animation:panelIn .35s var(--ease) both}
+.cl-panel.active{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem}
+@keyframes panelIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.cl-group{background:#fff;border-radius:1.25rem;border:1.5px solid var(--border);overflow:hidden}
+.cl-group-header{padding:1.1rem 1.5rem;background:var(--navy);display:flex;align-items:center;gap:.75rem}
+.cl-group-header .gh-icon{font-size:1.2rem}
+.cl-group-header h4{font-family:var(--serif);font-size:1.05rem;font-weight:600;color:#fff}
+.cl-group-header .gh-count{margin-left:auto;background:rgba(196,144,58,.25);color:var(--gold);font-size:.68rem;font-weight:700;padding:.2rem .55rem;border-radius:2rem;letter-spacing:.04em}
+.cl-items{padding:.5rem 0}
+.cl-item{display:flex;align-items:flex-start;gap:.85rem;padding:.9rem 1.5rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background var(--tr);user-select:none;position:relative}
+.cl-item:last-child{border:none}
+.cl-item:hover{background:var(--gold-pale)}
+.cl-check{width:22px;height:22px;border-radius:.4rem;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all var(--tr);margin-top:.1rem}
+.cl-item.checked .cl-check{background:var(--gold);border-color:var(--gold)}
+.cl-check-mark{display:none;color:#fff;font-size:.75rem;font-weight:800;line-height:1}
+.cl-item.checked .cl-check-mark{display:block}
+.cl-item-text{flex:1}
+.cl-item-title{font-size:.88rem;font-weight:600;color:var(--navy);line-height:1.35;transition:color var(--tr)}
+.cl-item.checked .cl-item-title{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--gold-lt)}
+.cl-item-sub{font-size:.76rem;color:var(--muted);line-height:1.55;margin-top:.25rem;font-weight:300}
+.cl-item-badge{font-size:.62rem;font-weight:700;padding:.15rem .5rem;border-radius:2rem;flex-shrink:0;margin-top:.2rem;letter-spacing:.04em;white-space:nowrap}
+.badge-urg{background:#fee2e2;color:#dc2626}
+.badge-imp{background:#fef3c7;color:#d97706}
+.badge-tip{background:#dbeafe;color:#1d4ed8}
+.badge-jur{background:#ede9fe;color:#7c3aed}
+
+.cl-progress-wrap{background:var(--warm);border-radius:1rem;padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1.5rem}
+.cl-progress-bar-outer{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.cl-progress-bar{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:4px;transition:width .5s var(--ease)}
+.cl-progress-text{font-size:.8rem;font-weight:700;color:var(--navy);white-space:nowrap}
+.cl-reset{background:none;border:1.5px solid var(--border);border-radius:.5rem;padding:.4rem .8rem;font-size:.72rem;font-weight:600;color:var(--muted);cursor:pointer;transition:all var(--tr)}
+.cl-reset:hover{border-color:var(--gold);color:var(--gold)}
+.cl-export-pdf{display:inline-flex;align-items:center;gap:.4rem;background:var(--navy);border:1.5px solid var(--navy);border-radius:.5rem;padding:.4rem .9rem;font-family:var(--sans);font-size:.72rem;font-weight:700;color:var(--gold);letter-spacing:.04em;cursor:pointer;transition:all var(--tr)}
+.cl-export-pdf:hover{background:var(--navy2);border-color:var(--gold);transform:translateY(-1px);box-shadow:0 4px 12px rgba(11,29,53,.2)}
+.cl-export-pdf svg{flex-shrink:0}
+
+/* ═══════════════════════════════════════════════
+   ★★★ TOP 20 TIPS ★★★
+═══════════════════════════════════════════════ */
+#top20{background:var(--navy);position:relative;overflow:hidden}
+#top20 .section-title{color:#fff}
+#top20 .section-sub{color:rgba(255,255,255,.4)}
+#top20::before{content:'20';font-family:var(--serif);font-size:24rem;font-weight:700;color:rgba(255,255,255,.025);position:absolute;right:-2rem;top:50%;transform:translateY(-50%);line-height:1;pointer-events:none;letter-spacing:-.05em}
+
+.top20-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:rgba(255,255,255,.07);border-radius:1.25rem;overflow:hidden;margin-top:3rem}
+.tip-item{background:var(--navy);padding:1.5rem 1.75rem;display:flex;align-items:flex-start;gap:1.2rem;transition:background var(--tr);cursor:default;position:relative;overflow:hidden}
+.tip-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);transform:scaleY(0);transition:transform var(--tr);transform-origin:bottom}
+.tip-item:hover{background:rgba(255,255,255,.04)}
+.tip-item:hover::before{transform:scaleY(1)}
+.tip-num{font-family:var(--serif);font-size:2rem;font-weight:700;color:rgba(255,255,255,.07);line-height:1;flex-shrink:0;width:42px;transition:color var(--tr)}
+.tip-item:hover .tip-num{color:var(--gold);opacity:.6}
+.tip-body{}
+.tip-title{font-family:var(--serif);font-size:1rem;font-weight:600;color:#fff;margin-bottom:.35rem;line-height:1.3}
+.tip-desc{font-size:.8rem;color:rgba(255,255,255,.38);line-height:1.65;font-weight:300}
+.tip-cat{display:inline-block;font-size:.62rem;font-weight:700;padding:.15rem .5rem;border-radius:2rem;margin-bottom:.4rem;letter-spacing:.05em}
+.cat-legal{background:rgba(139,92,246,.2);color:#c4b5fd}
+.cat-fin{background:rgba(16,185,129,.15);color:#6ee7b7}
+.cat-tehnic{background:rgba(59,130,246,.15);color:#93c5fd}
+.cat-piata{background:rgba(245,158,11,.15);color:#fcd34d}
+.cat-neg{background:rgba(239,68,68,.15);color:#fca5a5}
+
+/* ═══════════════════════════════════════════════
+   TESTIMONIALS
+═══════════════════════════════════════════════ */
+#testimonials{background:#fff}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.tcard{background:var(--cream);border-radius:1.25rem;padding:2rem;border:1.5px solid var(--border);transition:all var(--tr);position:relative;overflow:hidden}
+.tcard::before{content:'"';font-family:var(--serif);font-size:5rem;color:var(--gold-lt);position:absolute;top:-.5rem;left:1.25rem;line-height:1;pointer-events:none;font-weight:700}
+.tcard:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:var(--gold-lt)}
+.tcard-stars{color:var(--gold);font-size:.82rem;letter-spacing:3px;margin-bottom:1.1rem;position:relative;z-index:1}
+.tcard-text{font-family:var(--serif);font-size:1.02rem;color:var(--navy);line-height:1.7;font-style:italic;margin-bottom:1.5rem;position:relative;z-index:1;font-weight:400}
+.tcard-author{display:flex;align-items:center;gap:.75rem;position:relative;z-index:1}
+.tcard-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.78rem;color:#fff;flex-shrink:0}
+.tcard-name{font-weight:600;font-size:.85rem;color:var(--navy)}
+.tcard-role{font-size:.72rem;color:var(--muted);margin-top:2px}
+
+/* ═══════════════════════════════════════════════
+   TEAM
+═══════════════════════════════════════════════ */
+#team{background:var(--cream)}
+.team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem;margin-top:3rem}
+.tmem{background:#fff;border-radius:1.5rem;overflow:hidden;border:1.5px solid var(--border);transition:all var(--tr);text-align:center}
+.tmem:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+.tmem-top{height:160px;display:flex;align-items:center;justify-content:center;position:relative}
+.tmem-av{width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:1.6rem;font-weight:700;color:#fff;border:3px solid rgba(255,255,255,.25);position:relative;z-index:1}
+.tmem-info{padding:1.25rem 1.25rem 1.5rem}
+.tmem-name{font-family:var(--serif);font-size:1.05rem;font-weight:600;color:var(--navy)}
+.tmem-role{font-size:.72rem;color:var(--gold);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:.25rem 0 .6rem}
+.tmem-desc{font-size:.78rem;color:var(--muted);line-height:1.6;font-weight:300}
+
+/* ═══════════════════════════════════════════════
+   CTA BAND
+═══════════════════════════════════════════════ */
+#cta{background:linear-gradient(135deg,#0B1D35 0%,#0D2245 100%);padding:clamp(4rem,8vw,7rem) 0;text-align:center;position:relative;overflow:hidden}
+#cta::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 65% 65% at 50% 110%,rgba(196,144,58,.13) 0%,transparent 70%)}
+#cta .section-title{color:#fff;margin-inline:auto;max-width:640px}
+#cta .section-sub{color:rgba(255,255,255,.45);margin-inline:auto;text-align:center}
+#cta .section-tag{justify-content:center}
+.cta-btns{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1rem;margin-top:2.5rem}
+
+/* ═══════════════════════════════════════════════
+   CONTACT
+═══════════════════════════════════════════════ */
+#contact{background:var(--cream)}
+.contact-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:5rem;align-items:start}
+.cinfo-item{display:flex;align-items:flex-start;gap:1rem;margin-top:1.75rem}
+.ci-icon{width:44px;height:44px;border-radius:.7rem;background:var(--warm);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.ci-label{font-size:.68rem;font-weight:700;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.3rem}
+.ci-val{font-size:.9rem;color:var(--navy);font-weight:500;line-height:1.55}
+.ci-val a{color:var(--navy);transition:color var(--tr)}
+.ci-val a:hover{color:var(--gold)}
+.cform{background:#fff;border-radius:1.5rem;padding:2.5rem;border:1.5px solid var(--border);box-shadow:var(--shadow)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.fg{margin-bottom:1rem}
+.fg label{display:block;font-size:.7rem;font-weight:700;color:var(--navy);letter-spacing:.07em;text-transform:uppercase;margin-bottom:.45rem}
+.fg input,.fg select,.fg textarea{width:100%;padding:.8rem 1rem;border:1.5px solid var(--border);border-radius:.65rem;font-family:var(--sans);font-size:.88rem;color:var(--text);background:#fff;outline:none;transition:all var(--tr);resize:vertical}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(196,144,58,.1)}
+.fg textarea{min-height:110px}
+.fsub{width:100%;padding:.95rem;background:var(--gold);color:var(--navy);border:none;border-radius:.65rem;font-family:var(--sans);font-size:.85rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;transition:all var(--tr);margin-top:.5rem}
+.fsub:hover{background:var(--gold2);transform:translateY(-1px)}
+#form-ok{display:none;margin-top:1rem;padding:1rem;background:#d1fae5;border-radius:.65rem;color:#065f46;font-size:.85rem;font-weight:600;text-align:center}
+
+/* ═══════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════ */
+footer{background:var(--navy);color:rgba(255,255,255,.5);padding:3.5rem 0 2rem}
+.footer-g{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3rem}
+.footer-brand p{font-size:.8rem;line-height:1.75;font-weight:300;max-width:230px;margin-top:.85rem}
+.fcol h5{font-size:.68rem;font-weight:700;color:rgba(255,255,255,.85);letter-spacing:.12em;text-transform:uppercase;margin-bottom:1rem}
+.fcol ul{display:flex;flex-direction:column;gap:.55rem}
+.fcol ul li a{font-size:.8rem;color:rgba(255,255,255,.4);transition:color var(--tr)}
+.fcol ul li a:hover{color:var(--gold)}
+.footer-bot{border-top:1px solid rgba(255,255,255,.07);padding-top:1.75rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.footer-bot p{font-size:.75rem}
+.fsocial{display:flex;gap:.65rem}
+.fsoc{width:34px;height:34px;border-radius:.45rem;border:1px solid rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;font-size:.78rem;color:rgba(255,255,255,.35);transition:all var(--tr)}
+.fsoc:hover{border-color:var(--gold);color:var(--gold);background:rgba(196,144,58,.08)}
+
+/* ═══════════════════════════════════════════════
+   COOKIE CONSENT BANNER
+═══════════════════════════════════════════════ */
+#cookie-banner{
+  position:fixed;bottom:0;left:0;right:0;z-index:9999;
+  background:var(--navy);border-top:2px solid var(--gold);
+  box-shadow:0 -8px 40px rgba(0,0,0,.35);
+  transform:translateY(100%);transition:transform .45s var(--ease);
+}
+#cookie-banner.show{transform:translateY(0)}
+.cb-inner{
+  display:grid;grid-template-columns:1fr auto;gap:1.5rem;align-items:center;
+  padding:1.25rem clamp(1.25rem,4vw,2.5rem);max-width:1240px;margin:0 auto;
+}
+.cb-text{}
+.cb-title{font-family:var(--serif);font-size:1.1rem;color:#fff;font-weight:600;margin-bottom:.3rem}
+.cb-desc{font-size:.78rem;color:rgba(255,255,255,.5);line-height:1.65;max-width:680px}
+.cb-desc a{color:var(--gold);text-decoration:underline;text-underline-offset:2px}
+.cb-actions{display:flex;gap:.65rem;flex-wrap:wrap;align-items:center;flex-shrink:0}
+.cb-btn{border:none;border-radius:3rem;font-family:var(--sans);font-size:.77rem;font-weight:700;letter-spacing:.05em;padding:.6rem 1.3rem;cursor:pointer;transition:all var(--tr);white-space:nowrap}
+.cb-accept{background:var(--gold);color:var(--navy)}
+.cb-accept:hover{background:var(--gold2);transform:translateY(-1px)}
+.cb-reject{background:transparent;color:rgba(255,255,255,.6);border:1.5px solid rgba(255,255,255,.18)}
+.cb-reject:hover{border-color:rgba(255,255,255,.5);color:#fff}
+.cb-manage{background:transparent;color:var(--gold);border:1.5px solid rgba(196,144,58,.35);font-size:.73rem}
+.cb-manage:hover{border-color:var(--gold);background:rgba(196,144,58,.08)}
+
+/* Preferences panel */
+#cookie-prefs{
+  position:fixed;bottom:0;left:0;right:0;z-index:10000;
+  background:var(--navy2);border-top:2px solid var(--gold);
+  box-shadow:0 -12px 60px rgba(0,0,0,.5);
+  transform:translateY(100%);transition:transform .4s var(--ease);
+  max-height:90vh;overflow-y:auto;
+}
+#cookie-prefs.show{transform:translateY(0)}
+.cp-inner{max-width:780px;margin:0 auto;padding:2rem clamp(1.25rem,4vw,2.5rem)}
+.cp-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.cp-title{font-family:var(--serif);font-size:1.35rem;color:#fff;font-weight:600}
+.cp-close{background:none;border:1.5px solid rgba(255,255,255,.15);border-radius:.4rem;width:32px;height:32px;color:rgba(255,255,255,.5);font-size:1rem;cursor:pointer;transition:all var(--tr);display:flex;align-items:center;justify-content:center}
+.cp-close:hover{border-color:var(--gold);color:var(--gold)}
+.cp-category{border:1px solid rgba(255,255,255,.1);border-radius:1rem;padding:1.1rem 1.25rem;margin-bottom:.85rem;background:rgba(255,255,255,.03)}
+.cp-cat-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:.4rem}
+.cp-cat-name{font-size:.9rem;font-weight:700;color:#fff}
+.cp-cat-desc{font-size:.78rem;color:rgba(255,255,255,.4);line-height:1.6}
+/* Toggle switch */
+.cp-toggle{position:relative;width:42px;height:24px;flex-shrink:0}
+.cp-toggle input{opacity:0;width:0;height:0}
+.cp-toggle-slider{position:absolute;inset:0;border-radius:12px;background:rgba(255,255,255,.15);cursor:pointer;transition:.3s}
+.cp-toggle-slider::before{content:'';position:absolute;width:18px;height:18px;left:3px;bottom:3px;border-radius:50%;background:#fff;transition:.3s}
+.cp-toggle input:checked+.cp-toggle-slider{background:var(--gold)}
+.cp-toggle input:checked+.cp-toggle-slider::before{transform:translateX(18px)}
+.cp-toggle input:disabled+.cp-toggle-slider{opacity:.6;cursor:not-allowed}
+.cp-actions{display:flex;gap:.75rem;margin-top:1.5rem;justify-content:flex-end}
+
+/* ═══════════════════════════════════════════════
+   LEGAL MODALS
+═══════════════════════════════════════════════ */
+.modal-overlay{
+  position:fixed;inset:0;z-index:8000;
+  background:rgba(11,29,53,.85);backdrop-filter:blur(6px);
+  display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .3s var(--ease);
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-sheet{
+  background:#fff;border-radius:1.5rem 1.5rem 0 0;
+  width:100%;max-width:800px;max-height:92vh;
+  overflow:hidden;display:flex;flex-direction:column;
+  transform:translateY(40px);transition:transform .35s var(--ease);
+  box-shadow:0 -20px 80px rgba(0,0,0,.25);
+}
+.modal-overlay.open .modal-sheet{transform:translateY(0)}
+.modal-head{
+  background:var(--navy);padding:1.4rem 2rem;display:flex;
+  align-items:center;justify-content:space-between;flex-shrink:0;
+  border-bottom:2px solid var(--gold);
+}
+.modal-head-title{font-family:var(--serif);font-size:1.25rem;color:#fff;font-weight:600}
+.modal-head-sub{font-size:.72rem;color:rgba(255,255,255,.4);margin-top:.15rem}
+.modal-close{
+  background:none;border:1.5px solid rgba(255,255,255,.2);border-radius:.5rem;
+  color:rgba(255,255,255,.6);width:36px;height:36px;font-size:1.1rem;
+  cursor:pointer;transition:all var(--tr);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.modal-close:hover{border-color:var(--gold);color:var(--gold)}
+.modal-body{padding:2rem;overflow-y:auto;flex:1}
+.modal-body h2{font-family:var(--serif);font-size:1.35rem;color:var(--navy);font-weight:600;margin:1.75rem 0 .6rem;padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+.modal-body h2:first-child{margin-top:0}
+.modal-body h3{font-family:var(--serif);font-size:1.05rem;color:var(--navy);font-weight:600;margin:1.2rem 0 .4rem}
+.modal-body p{font-size:.88rem;color:#444;line-height:1.8;margin-bottom:.8rem}
+.modal-body ul{padding-left:1.2rem;margin-bottom:.8rem}
+.modal-body ul li{font-size:.88rem;color:#444;line-height:1.75;margin-bottom:.25rem}
+.modal-body strong{color:var(--navy)}
+.modal-body .highlight-box{background:var(--gold-pale);border-left:3px solid var(--gold);border-radius:.5rem;padding:.9rem 1.1rem;margin:.75rem 0;font-size:.84rem;color:var(--navy)}
+.modal-body .info-table{width:100%;border-collapse:collapse;font-size:.83rem;margin:.75rem 0}
+.modal-body .info-table th{background:var(--navy);color:#fff;padding:.55rem .85rem;text-align:left;font-size:.75rem;letter-spacing:.04em}
+.modal-body .info-table td{padding:.5rem .85rem;border-bottom:1px solid var(--border);color:#444;vertical-align:top}
+.modal-body .info-table tr:last-child td{border-bottom:none}
+.modal-body .info-table tr:nth-child(even) td{background:var(--cream)}
+.modal-foot{padding:1rem 2rem;background:var(--cream);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:1rem;flex-wrap:wrap}
+.modal-foot-note{font-size:.75rem;color:var(--muted)}
+.modal-ext-link{font-size:.77rem;font-weight:700;color:var(--gold);letter-spacing:.04em;text-decoration:none;display:inline-flex;align-items:center;gap:.3rem}
+.modal-ext-link:hover{text-decoration:underline}
+
+/* Honeypot — invizibil pentru oameni, vizibil pentru bots */
+.hp-field{
+  position:absolute;left:-9999px;top:-9999px;
+  width:1px;height:1px;overflow:hidden;
+  opacity:0;pointer-events:none;tab-size:0;
+}
+.hp-field input{display:block;width:1px;height:1px;}
+
+/* ═══════════════════════════════════════════════
+   GDPR FORM CONSENT
+═══════════════════════════════════════════════ */
+.fg-gdpr{margin-bottom:1rem;padding:1rem 1.1rem;background:var(--cream);border-radius:.75rem;border:1.5px solid var(--border);transition:border-color var(--tr)}
+.fg-gdpr:has(.gdpr-cb:checked){border-color:var(--gold);background:var(--gold-pale)}
+.gdpr-row{display:flex;align-items:flex-start;gap:.75rem;cursor:pointer}
+.gdpr-cb{width:18px;height:18px;accent-color:var(--gold);cursor:pointer;flex-shrink:0;margin-top:.15rem}
+.gdpr-label{font-size:.79rem;color:#555;line-height:1.65}
+.gdpr-label a{color:var(--gold);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.gdpr-required{font-size:.68rem;color:#dc2626;font-weight:700;margin-top:.35rem;display:none}
+.fg-gdpr.error .gdpr-required{display:block}
+.fg-gdpr.error{border-color:#dc2626;background:#fff5f5}
+
+/* ═══════════════════════════════════════════════
+   SCROLL TO TOP
+═══════════════════════════════════════════════ */
+#scroll-top{
+  position:fixed;bottom:2rem;right:2rem;z-index:700;
+  width:48px;height:48px;border-radius:10px;border:1.5px solid rgba(196,144,58,.25);cursor:pointer;
+  background:var(--navy);box-shadow:0 4px 20px rgba(11,29,53,.35);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transform:translateY(12px) scale(.9);
+  transition:opacity .3s var(--ease),transform .3s var(--ease),background .2s,box-shadow .2s,border-color .2s;
+}
+#scroll-top.visible{opacity:1;pointer-events:all;transform:translateY(0) scale(1)}
+#scroll-top:hover{background:var(--gold);box-shadow:0 6px 28px rgba(196,144,58,.45);transform:translateY(-3px) scale(1);border-color:transparent}
+#scroll-top::after{
+  content:'';display:block;width:11px;height:11px;
+  border-top:2px solid var(--gold);border-right:2px solid var(--gold);
+  transform:rotate(-45deg) translate(1px,3px);
+  transition:border-color .2s;
+}
+#scroll-top:hover::after{border-color:var(--navy)}
+@media(max-width:640px){
+  #scroll-top{bottom:1.25rem;right:1.25rem;width:44px;height:44px;border-radius:9px}
+}
+
+/* ── Honeypot anti-spam (vizibil pentru bots, invizibil pentru oameni) ── */
+.hp-field{position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;tabindex:-1}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes draw{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════ */
+@media(max-width:1024px){
+  .hero-content,.services-intro,.brand-showcase,.feature-row,.contact-grid{grid-template-columns:1fr}
+  .hero-right{display:none}
+  .services-grid,.testi-grid,.team-grid{grid-template-columns:1fr 1fr}
+  .top20-grid{grid-template-columns:1fr}
+  .cl-panel.active{grid-template-columns:1fr}
+  .footer-g{grid-template-columns:1fr 1fr;gap:2rem}
+  .logo-grid{grid-template-columns:1fr 1fr}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .process-steps{grid-template-columns:1fr 1fr}
+  .process-connector{display:none}
+}
+@media(max-width:640px){
+  .nav-links,.nav-cta{display:none}
+  .hamburger{display:flex}
+  .services-grid,.testi-grid,.top20-grid{grid-template-columns:1fr}
+  .team-grid{grid-template-columns:1fr 1fr}
+  .frow{grid-template-columns:1fr}
+  .footer-g{grid-template-columns:1fr}
+  .footer-bot{flex-direction:column;align-items:flex-start}
+  .cl-tab{min-width:120px}
+  .brand-palette{gap:.5rem}
+  .logo-grid{grid-template-columns:1fr}
+  .icon-grid{grid-template-columns:repeat(4,1fr)}
+  .hero-content{padding:3rem 0 4rem}
+}
+</style>
+</head>
+<body>
+
+<!-- brand-bar removed v2.3 -->
+
+<!-- ══════ NAVBAR ══════ -->
+<nav id="nav" aria-label="Navigare principală">
+  <div class="container">
+    <div class="nav-inner">
+
+      <!-- ─── LOGO MARK ENHANCED ─── -->
+      <a href="#" class="nav-logo" aria-label="ImoGuide — Acasă">
+        <!-- SVG Logo Mark -->
+        <div class="logo-mark">
+          <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- Hexagon frame -->
+            <path d="M22 2L40 12V32L22 42L4 32V12Z" stroke="rgba(196,144,58,0.4)" stroke-width="1" fill="none"/>
+            <!-- Inner hex -->
+            <path d="M22 7L36 15V29L22 37L8 29V15Z" fill="rgba(196,144,58,0.07)" stroke="rgba(196,144,58,0.25)" stroke-width=".75" fill-rule="evenodd"/>
+            <!-- Building body -->
+            <rect x="14" y="20" width="16" height="14" fill="none" stroke="white" stroke-width="1.4"/>
+            <!-- Roof -->
+            <path d="M11 21L22 12L33 21" stroke="#C4903A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Door -->
+            <rect x="19" y="26" width="6" height="8" rx=".5" fill="#C4903A"/>
+            <!-- Windows -->
+            <rect x="15.5" y="21.5" width="3.5" height="3" rx=".3" fill="#C4903A" opacity=".65"/>
+            <rect x="25" y="21.5" width="3.5" height="3" rx=".3" fill="#C4903A" opacity=".65"/>
+            <!-- Top star/compass -->
+            <circle cx="22" cy="10" r="2" fill="#C4903A"/>
+            <line x1="22" y1="7.5" x2="22" y2="6" stroke="#C4903A" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="wordmark">imo<span>guide</span></div>
+
+        </div>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#services">Servicii</a></li>
+        <li><a href="#checklist">Ghiduri</a></li>
+        <li><a href="#top20">Top 20 Sfaturi</a></li>
+        <li><a href="#team">Echipă</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+
+      <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Consultație gratuită →</button>
+      <button class="hamburger" id="hbg" aria-label="Deschide meniu" aria-expanded="false" aria-controls="mob-overlay">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════ MOBILE MENU OVERLAY ══════ -->
+<div class="mob-overlay" id="mob-overlay" role="dialog" aria-modal="true" aria-label="Meniu navigare">
+
+  <!-- Top bar inside overlay: logo + close button -->
+  <div class="mob-overlay-head">
+    <div style="display:flex;align-items:center;gap:.65rem;">
+      <svg width="34" height="34" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <path d="M22 2L40 12V32L22 42L4 32V12Z" stroke="rgba(196,144,58,0.35)" stroke-width="1" fill="none"/>
+        <rect x="14" y="20" width="16" height="14" fill="none" stroke="white" stroke-width="1.4"/>
+        <path d="M11 21L22 12L33 21" stroke="#C4903A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="19" y="26" width="6" height="8" rx=".5" fill="#C4903A"/>
+        <circle cx="22" cy="10" r="2" fill="#C4903A"/>
+      </svg>
+      <div style="font-family:'Cormorant Garamond',Georgia,serif;font-size:1.35rem;font-weight:600;color:#fff;letter-spacing:-.02em;">imo<span style="color:#C4903A;">guide</span></div>
+    </div>
+    <button class="mob-close-btn" onclick="closeMob()" aria-label="Închide meniu">
+      <span></span><span></span>
+    </button>
+  </div>
+  <div class="mob-overlay-gold-bar"></div>
+
+  <nav class="mob-nav" aria-label="Navigare mobilă">
+    <a href="#services"  onclick="closeMob()"><span class="mob-num">01</span>Servicii</a>
+    <a href="#checklist" onclick="closeMob()"><span class="mob-num">02</span>Ghiduri</a>
+    <a href="#top20"     onclick="closeMob()"><span class="mob-num">03</span>Top <em>20</em> Sfaturi</a>
+    <a href="#team"      onclick="closeMob()"><span class="mob-num">04</span>Echipă</a>
+    <a href="#contact"   onclick="closeMob()"><span class="mob-num">05</span>Contact</a>
+  </nav>
+  <div class="mob-cta-wrap">
+    <a href="#contact" class="mob-cta" onclick="closeMob()">Consultație Gratuită →</a>
+    <div class="mob-contact-row">
+      <a href="tel:+40750433677">📞 +40 750 433 677</a>
+      <a href="mailto:contact@imoguide.ro">✉ contact@imoguide.ro</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ HERO ══════ -->
+<section id="hero" aria-labelledby="hero-title">
+  <!-- Animated mesh background -->
+  <div class="hero-mesh" aria-hidden="true">
+    <svg width="100%" height="100%" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Cityscape silhouette -->
+      <g opacity=".08">
+        <rect x="0" y="620" width="1440" height="280" fill="#0B1D35"/>
+        <!-- Buildings -->
+        <rect x="60" y="480" width="80" height="140" fill="#C4903A" opacity=".3"/>
+        <rect x="160" y="520" width="60" height="100" fill="white" opacity=".15"/>
+        <rect x="240" y="440" width="100" height="180" fill="#C4903A" opacity=".25"/>
+        <rect x="360" y="500" width="70" height="120" fill="white" opacity=".1"/>
+        <rect x="450" y="380" width="120" height="240" fill="#C4903A" opacity=".2"/>
+        <!-- Windows grid on tall building -->
+        <rect x="462" y="395" width="14" height="14" fill="white" opacity=".4"/>
+        <rect x="484" y="395" width="14" height="14" fill="white" opacity=".4"/>
+        <rect x="506" y="395" width="14" height="14" fill="white" opacity=".2"/>
+        <rect x="462" y="420" width="14" height="14" fill="white" opacity=".3"/>
+        <rect x="484" y="420" width="14" height="14" fill="#C4903A" opacity=".6"/>
+        <rect x="506" y="420" width="14" height="14" fill="white" opacity=".4"/>
+        <rect x="462" y="445" width="14" height="14" fill="white" opacity=".4"/>
+        <rect x="484" y="445" width="14" height="14" fill="white" opacity=".15"/>
+        <rect x="506" y="445" width="14" height="14" fill="white" opacity=".35"/>
+
+        <rect x="600" y="540" width="55" height="80" fill="white" opacity=".1"/>
+        <rect x="680" y="460" width="90" height="160" fill="#C4903A" opacity=".22"/>
+        <rect x="790" y="510" width="65" height="110" fill="white" opacity=".12"/>
+        <rect x="880" y="430" width="110" height="190" fill="#C4903A" opacity=".2"/>
+        <rect x="1010" y="490" width="75" height="130" fill="white" opacity=".1"/>
+        <rect x="1110" y="450" width="95" height="170" fill="#C4903A" opacity=".18"/>
+        <rect x="1230" y="500" width="70" height="120" fill="white" opacity=".1"/>
+        <rect x="1320" y="470" width="85" height="150" fill="#C4903A" opacity=".2"/>
+      </g>
+      <!-- Diagonal gold lines -->
+      <line x1="0" y1="0" x2="400" y2="900" stroke="#C4903A" stroke-width=".4" opacity=".15"/>
+      <line x1="200" y1="0" x2="700" y2="900" stroke="#C4903A" stroke-width=".3" opacity=".1"/>
+      <line x1="1440" y1="100" x2="1000" y2="900" stroke="#C4903A" stroke-width=".4" opacity=".12"/>
+      <!-- Dots grid -->
+      <g opacity=".08" fill="#C4903A">
+        <circle cx="100" cy="100" r="1.5"/><circle cx="200" cy="100" r="1.5"/><circle cx="300" cy="100" r="1.5"/>
+        <circle cx="100" cy="200" r="1.5"/><circle cx="200" cy="200" r="1.5"/><circle cx="300" cy="200" r="1.5"/>
+        <circle cx="1140" cy="150" r="1.5"/><circle cx="1240" cy="150" r="1.5"/><circle cx="1340" cy="150" r="1.5"/>
+        <circle cx="1140" cy="250" r="1.5"/><circle cx="1240" cy="250" r="1.5"/><circle cx="1340" cy="250" r="1.5"/>
+      </g>
+      <!-- Large circle outline -->
+      <circle cx="1100" cy="200" r="280" stroke="rgba(196,144,58,0.06)" stroke-width="1.5"/>
+      <circle cx="1100" cy="200" r="180" stroke="rgba(196,144,58,0.04)" stroke-width="1"/>
+      <!-- Compass rose -->
+      <g transform="translate(1300,650)" opacity=".12">
+        <circle cx="0" cy="0" r="60" stroke="#C4903A" stroke-width=".8"/>
+        <circle cx="0" cy="0" r="40" stroke="#C4903A" stroke-width=".5"/>
+        <line x1="0" y1="-65" x2="0" y2="65" stroke="#C4903A" stroke-width=".6"/>
+        <line x1="-65" y1="0" x2="65" y2="0" stroke="#C4903A" stroke-width=".6"/>
+        <line x1="-46" y1="-46" x2="46" y2="46" stroke="#C4903A" stroke-width=".4"/>
+        <line x1="46" y1="-46" x2="-46" y2="46" stroke="#C4903A" stroke-width=".4"/>
+        <polygon points="0,-50 5,-35 0,-40 -5,-35" fill="#C4903A" opacity=".8"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="container">
+    <div class="hero-content">
+      <div>
+        <div class="hero-eyebrow">
+          <span class="hero-eyebrow-dot" aria-hidden="true"></span>
+          Ghidul tău imobiliar · București
+        </div>
+        <h1 class="hero-h1" id="hero-title">
+          Partenerul tău<br>
+          <em>de încredere</em><br>
+          <strong>în imobiliare</strong>
+        </h1>
+        <p class="hero-desc">
+          ImoGuide transformă una dintre cele mai importante decizii financiare 
+          ale vieții tale într-un proces simplu, transparent și profitabil. 
+          Expertiza noastră — avantajul tău.
+        </p>
+        <div class="hero-btns">
+          <a href="#contact" class="btn-primary">Consultație Gratuită <span aria-hidden="true">→</span></a>
+          <a href="#checklist" class="btn-outline">Ghiduri & Checklist-uri <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-trust">
+          <div class="trust-avatars" aria-hidden="true">
+            <div class="av" style="background:#1d4ed8">AM</div>
+            <div class="av" style="background:#059669">CP</div>
+            <div class="av" style="background:#7c3aed">RD</div>
+            <div class="av" style="background:#dc2626">LT</div>
+            <div class="av" style="background:var(--gold);color:var(--navy)">+</div>
+          </div>
+          <div class="trust-text">
+            Alături de <strong>350+ clienți</strong> mulțumiți<br>în ultimii 12 ani
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero right illustration -->
+      <div class="hero-right" aria-hidden="true">
+        <svg viewBox="0 0 480 520" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:480px;margin:auto;filter:drop-shadow(0 32px 64px rgba(0,0,0,0.4));animation:float 5s ease-in-out infinite">
+          <!-- Background card -->
+          <rect x="20" y="40" width="440" height="440" rx="24" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+          <!-- Main building illustration -->
+          <rect x="80" y="160" width="320" height="280" rx="2" fill="rgba(255,255,255,0.06)" stroke="rgba(196,144,58,0.4)" stroke-width="1.2"/>
+          <!-- Floors horizontal lines -->
+          <line x1="80" y1="210" x2="400" y2="210" stroke="rgba(196,144,58,0.2)" stroke-width=".8"/>
+          <line x1="80" y1="260" x2="400" y2="260" stroke="rgba(196,144,58,0.2)" stroke-width=".8"/>
+          <line x1="80" y1="310" x2="400" y2="310" stroke="rgba(196,144,58,0.2)" stroke-width=".8"/>
+          <line x1="80" y1="360" x2="400" y2="360" stroke="rgba(196,144,58,0.2)" stroke-width=".8"/>
+          <!-- Vertical dividers -->
+          <line x1="160" y1="160" x2="160" y2="440" stroke="rgba(196,144,58,0.15)" stroke-width=".8"/>
+          <line x1="240" y1="160" x2="240" y2="440" stroke="rgba(196,144,58,0.15)" stroke-width=".8"/>
+          <line x1="320" y1="160" x2="320" y2="440" stroke="rgba(196,144,58,0.15)" stroke-width=".8"/>
+          <!-- Windows — lit -->
+          <rect x="92" y="172" width="52" height="30" rx="2" fill="#C4903A" opacity=".35"/>
+          <rect x="170" y="172" width="52" height="30" rx="2" fill="white" opacity=".15"/>
+          <rect x="250" y="172" width="52" height="30" rx="2" fill="#C4903A" opacity=".5"/>
+          <rect x="330" y="172" width="52" height="30" rx="2" fill="white" opacity=".1"/>
+          <rect x="92" y="222" width="52" height="30" rx="2" fill="white" opacity=".12"/>
+          <rect x="170" y="222" width="52" height="30" rx="2" fill="#C4903A" opacity=".4"/>
+          <rect x="250" y="222" width="52" height="30" rx="2" fill="white" opacity=".2"/>
+          <rect x="330" y="222" width="52" height="30" rx="2" fill="#C4903A" opacity=".3"/>
+          <rect x="92" y="272" width="52" height="30" rx="2" fill="#C4903A" opacity=".25"/>
+          <rect x="170" y="272" width="52" height="30" rx="2" fill="white" opacity=".18"/>
+          <rect x="250" y="272" width="52" height="30" rx="2" fill="#C4903A" opacity=".45"/>
+          <rect x="330" y="272" width="52" height="30" rx="2" fill="white" opacity=".08"/>
+          <rect x="92" y="322" width="52" height="30" rx="2" fill="white" opacity=".15"/>
+          <rect x="170" y="322" width="52" height="30" rx="2" fill="#C4903A" opacity=".35"/>
+          <rect x="250" y="322" width="52" height="30" rx="2" fill="white" opacity=".2"/>
+          <rect x="330" y="322" width="52" height="30" rx="2" fill="#C4903A" opacity=".3"/>
+          <!-- Roof structure -->
+          <path d="M50 162L240 60L430 162" stroke="#C4903A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M100 162L240 80L380 162" stroke="rgba(255,255,255,0.2)" stroke-width="1" fill="none"/>
+          <!-- Flagpole -->
+          <line x1="240" y1="60" x2="240" y2="20" stroke="white" stroke-width="1.2" opacity=".4"/>
+          <rect x="240" y="16" width="28" height="18" rx="2" fill="#C4903A" opacity=".7"/>
+          <!-- Door -->
+          <rect x="200" y="395" width="80" height="45" rx="3" fill="none" stroke="#C4903A" stroke-width="1.3"/>
+          <circle cx="274" cy="417" r="3" fill="#C4903A"/>
+          <!-- Ground + Shadow -->
+          <ellipse cx="240" cy="448" rx="190" ry="8" fill="rgba(0,0,0,0.25)"/>
+          <!-- Floating UI badges -->
+          <rect x="320" y="60" width="140" height="60" rx="12" fill="rgba(255,255,255,0.08)" stroke="rgba(196,144,58,0.3)" stroke-width="1"/>
+          <text x="335" y="83" font-family="serif" font-size="18" fill="#C4903A" font-weight="700">€185k</text>
+          <text x="335" y="100" font-family="sans-serif" font-size="9" fill="rgba(255,255,255,0.5)" letter-spacing="1">FLOREASCA · 3 CAM</text>
+          <rect x="20" y="300" width="130" height="54" rx="12" fill="rgba(255,255,255,0.07)" stroke="rgba(196,144,58,0.25)" stroke-width="1"/>
+          <text x="35" y="322" font-family="serif" font-size="15" fill="white" font-weight="600">98%</text>
+          <text x="35" y="340" font-family="sans-serif" font-size="9" fill="rgba(255,255,255,0.4)" letter-spacing="1">CLIENȚI MULȚUMIȚI</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ STATS ══════ -->
+<div id="stats">
+  <div class="container">
+    <div class="stats-row">
+      <div class="stat-cell reveal"><div class="stat-n">350+</div><div class="stat-l">Tranzacții finalizate</div></div>
+      <div class="stat-cell reveal"><div class="stat-n">12</div><div class="stat-l">Ani de experiență</div></div>
+      <div class="stat-cell reveal"><div class="stat-n">€24M</div><div class="stat-l">Valoare gestionată</div></div>
+      <div class="stat-cell reveal"><div class="stat-n">98%</div><div class="stat-l">Clienți mulțumiți</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ BRAND IDENTITY ══════ -->
+
+
+<!-- ══════ SERVICES ══════ -->
+<section id="services" class="section" aria-labelledby="svc-title">
+  <div class="container">
+    <div class="services-intro">
+      <div>
+        <div class="section-tag reveal" aria-hidden="true">Servicii</div>
+        <h2 class="section-title reveal" id="svc-title">Soluții complete pentru <em>fiecare nevoie</em></h2>
+        <p class="section-sub reveal">De la prima consultație până la predarea cheilor, ImoGuide acoperă fiecare etapă a tranzacției tale imobiliare.</p>
+      </div>
+      <!-- Mini illustration -->
+      <div class="reveal" aria-hidden="true">
+        <svg viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%">
+          <!-- City skyline illustration -->
+          <rect x="0" y="180" width="360" height="40" fill="var(--warm)" rx="4"/>
+          <!-- Buildings -->
+          <rect x="20" y="100" width="55" height="80" fill="var(--navy)" rx="3"/>
+          <rect x="28" y="110" width="11" height="11" rx="1" fill="#C4903A" opacity=".6"/>
+          <rect x="44" y="110" width="11" height="11" rx="1" fill="white" opacity=".15"/>
+          <rect x="28" y="128" width="11" height="11" rx="1" fill="white" opacity=".15"/>
+          <rect x="44" y="128" width="11" height="11" rx="1" fill="#C4903A" opacity=".5"/>
+          <rect x="28" y="146" width="27" height="11" rx="1" fill="white" opacity=".08"/>
+          <!-- House 1 -->
+          <rect x="95" y="125" width="65" height="55" fill="var(--gold-lt)" rx="2" stroke="var(--gold)" stroke-width="1"/>
+          <path d="M90 127L127.5 100L165 127" fill="var(--gold)" stroke="var(--gold)" stroke-width="1.5" stroke-linejoin="round"/>
+          <rect x="112" y="148" width="16" height="32" rx="1" fill="var(--gold)" opacity=".5"/>
+          <rect x="98" y="135" width="12" height="10" rx="1" fill="var(--navy)" opacity=".2"/>
+          <rect x="148" y="135" width="12" height="10" rx="1" fill="var(--navy)" opacity=".2"/>
+          <!-- Office tower -->
+          <rect x="180" y="70" width="70" height="110" fill="var(--navy2)" rx="3" stroke="rgba(196,144,58,0.3)" stroke-width="1"/>
+          <rect x="190" y="82" width="14" height="12" rx="1" fill="#C4903A" opacity=".5"/>
+          <rect x="210" y="82" width="14" height="12" rx="1" fill="white" opacity=".12"/>
+          <rect x="226" y="82" width="14" height="12" rx="1" fill="#C4903A" opacity=".35"/>
+          <rect x="190" y="101" width="14" height="12" rx="1" fill="white" opacity=".1"/>
+          <rect x="210" y="101" width="14" height="12" rx="1" fill="#C4903A" opacity=".45"/>
+          <rect x="226" y="101" width="14" height="12" rx="1" fill="white" opacity=".15"/>
+          <rect x="190" y="120" width="14" height="12" rx="1" fill="#C4903A" opacity=".4"/>
+          <rect x="210" y="120" width="14" height="12" rx="1" fill="white" opacity=".12"/>
+          <rect x="226" y="120" width="14" height="12" rx="1" fill="#C4903A" opacity=".3"/>
+          <rect x="198" y="155" width="54" height="25" rx="2" fill="none" stroke="#C4903A" stroke-width="1.1"/>
+          <!-- Warehouse -->
+          <rect x="270" y="130" width="75" height="50" fill="var(--warm2)" rx="2" stroke="rgba(11,29,53,0.2)" stroke-width="1"/>
+          <path d="M268 132H347" stroke="var(--navy)" stroke-width="1.5"/>
+          <path d="M270 132L307 110L344 132" fill="var(--warm)" stroke="rgba(11,29,53,0.15)" stroke-width="1"/>
+          <rect x="290" y="155" width="35" height="25" rx="1" fill="rgba(11,29,53,0.08)"/>
+          <!-- Ground shadow -->
+          <ellipse cx="180" cy="184" rx="160" ry="5" fill="rgba(11,29,53,0.06)"/>
+          <!-- Price tags -->
+          <rect x="95" y="88" width="65" height="28" rx="6" fill="var(--gold)"/>
+          <text x="128" y="104" font-family="serif" font-size="11" fill="var(--navy)" text-anchor="middle" font-weight="700">€185k</text>
+          <rect x="180" y="40" width="70" height="22" rx="5" fill="var(--navy)"/>
+          <text x="215" y="54" font-family="serif" font-size="10" fill="#C4903A" text-anchor="middle" font-weight="600">€3.2k/lună</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="services-grid">
+      <!-- Service 1 -->
+      <div class="svc reveal">
+        <div class="svc-illus" aria-hidden="true">
+          <svg viewBox="0 0 220 110" fill="none"><rect x="30" y="40" width="160" height="65" rx="3" fill="var(--gold-pale)" stroke="var(--gold)" stroke-width="1.2"/><path d="M20 42L110 12L200 42" fill="var(--gold)" stroke="var(--gold)" stroke-width="1.5" stroke-linejoin="round"/><rect x="90" y="68" width="40" height="37" rx="2" fill="var(--gold)" opacity=".35"/><rect x="40" y="52" width="25" height="20" rx="2" fill="var(--navy)" opacity=".15"/><rect x="155" y="52" width="25" height="20" rx="2" fill="var(--navy)" opacity=".15"/><circle cx="175" cy="38" r="22" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.2"/><path d="M165 38l7 7 10-14" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h3 class="svc-name">Consultanță Cumpărare</h3>
+        <p class="svc-desc">Identificăm proprietatea ideală conform bugetului și preferințelor tale. Analizăm piața, negociem prețul și te ghidăm pas cu pas în tot procesul.</p>
+        <a href="#contact" class="svc-cta">Detalii <span aria-hidden="true">→</span></a>
+      </div>
+      <!-- Service 2 -->
+      <div class="svc reveal">
+        <div class="svc-illus" aria-hidden="true">
+          <svg viewBox="0 0 220 110" fill="none"><rect x="20" y="35" width="180" height="70" rx="3" fill="var(--gold-pale)" stroke="var(--gold)" stroke-width="1.1"/><line x1="20" y1="55" x2="200" y2="55" stroke="var(--gold)" stroke-width=".7" opacity=".5"/><rect x="30" y="62" width="40" height="8" rx="2" fill="var(--navy)" opacity=".15"/><rect x="80" y="62" width="60" height="8" rx="2" fill="var(--gold)" opacity=".4"/><rect x="150" y="62" width="40" height="8" rx="2" fill="var(--navy)" opacity=".1"/><rect x="30" y="78" width="55" height="8" rx="2" fill="var(--navy)" opacity=".1"/><rect x="95" y="78" width="40" height="8" rx="2" fill="var(--gold)" opacity=".3"/><path d="M155 18L175 28L175 8L155 18Z" fill="var(--gold)" opacity=".8"/><line x1="60" y1="18" x2="155" y2="18" stroke="var(--gold)" stroke-width="1.5" stroke-dasharray="4 2"/><rect x="20" y="8" width="45" height="22" rx="4" fill="var(--navy)"/><text x="42" y="22" font-family="serif" font-size="11" fill="var(--gold)" text-anchor="middle" font-weight="700">€+12%</text></svg>
+        </div>
+        <h3 class="svc-name">Consultanță Vânzare</h3>
+        <p class="svc-desc">Evaluăm proprietatea la prețul corect de piață, o promovăm strategic și găsim cumpărătorul potrivit. Negociem pentru maximizarea valorii tale.</p>
+        <a href="#contact" class="svc-cta">Detalii <span aria-hidden="true">→</span></a>
+      </div>
+      <!-- Service 3 -->
+      <div class="svc reveal">
+        <div class="svc-illus" aria-hidden="true">
+          <svg viewBox="0 0 220 110" fill="none"><rect x="25" y="30" width="170" height="75" rx="4" fill="var(--gold-pale)" stroke="var(--gold)" stroke-width="1.1"/><rect x="35" y="45" width="50" height="50" rx="2" fill="rgba(11,29,53,.06)"/><circle cx="60" cy="65" r="12" fill="var(--navy)" opacity=".15" stroke="var(--navy)" stroke-width="1"/><path d="M54 65c0-3.3 2.7-6 6-6s6 2.7 6 6v10H54V65Z" fill="var(--navy)" opacity=".2"/><rect x="95" y="45" width="90" height="10" rx="2" fill="var(--gold)" opacity=".3"/><rect x="95" y="62" width="70" height="8" rx="2" fill="var(--navy)" opacity=".1"/><rect x="95" y="76" width="80" height="8" rx="2" fill="var(--navy)" opacity=".1"/><rect x="95" y="90" width="50" height="8" rx="2" fill="var(--gold)" opacity=".2"/><circle cx="172" cy="22" r="14" fill="rgba(196,144,58,0.15)" stroke="var(--gold)" stroke-width="1.2"/><path d="M166 22l4 4 8-8" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h3 class="svc-name">Închirieri Rezidențiale</h3>
+        <p class="svc-desc">Gestionăm complet procesul de închiriere: evaluare, promovare, selecție chiriași și administrare contracte. Proprietar liniștit, chiriași fericiți.</p>
+        <a href="#contact" class="svc-cta">Detalii <span aria-hidden="true">→</span></a>
+      </div>
+      <!-- Service 4 -->
+      <div class="svc reveal">
+        <div class="svc-illus" aria-hidden="true">
+          <svg viewBox="0 0 220 110" fill="none"><rect x="15" y="20" width="190" height="80" rx="3" fill="var(--gold-pale)" stroke="var(--gold)" stroke-width="1.1" opacity=".6"/><rect x="25" y="30" width="70" height="60" rx="2" fill="var(--navy)" opacity=".7"/><rect x="33" y="40" width="12" height="10" rx="1" fill="#C4903A" opacity=".6"/><rect x="50" y="40" width="12" height="10" rx="1" fill="white" opacity=".15"/><rect x="67" y="40" width="12" height="10" rx="1" fill="#C4903A" opacity=".45"/><rect x="33" y="56" width="12" height="10" rx="1" fill="white" opacity=".12"/><rect x="50" y="56" width="12" height="10" rx="1" fill="#C4903A" opacity=".5"/><rect x="67" y="56" width="12" height="10" rx="1" fill="white" opacity=".18"/><rect x="38" y="72" width="44" height="18" rx="1" fill="rgba(196,144,58,0.3)"/><rect x="105" y="38" width="90" height="12" rx="2" fill="var(--gold)" opacity=".25"/><rect x="105" y="57" width="65" height="10" rx="2" fill="var(--navy)" opacity=".12"/><rect x="105" y="73" width="75" height="10" rx="2" fill="var(--navy)" opacity=".1"/></svg>
+        </div>
+        <h3 class="svc-name">Imobiliare Comerciale</h3>
+        <p class="svc-desc">Birouri, spații comerciale, depozite și terenuri industriale. Consultanță specializată pentru nevoile afacerii tale — achiziție sau închiriere.</p>
+        <a href="#contact" class="svc-cta">Detalii <span aria-hidden="true">→</span></a>
+      </div>
+      <!-- Service 5 -->
+      <div class="svc reveal">
+        <div class="svc-illus" aria-hidden="true">
+          <svg viewBox="0 0 220 110" fill="none"><rect x="20" y="15" width="180" height="85" rx="4" fill="var(--warm)" stroke="var(--border)" stroke-width="1"/><path d="M40 85L80 40L110 65L150 35L180 50" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="40" r="4" fill="var(--gold)"/><circle cx="150" cy="35" r="4" fill="var(--gold)"/><circle cx="180" cy="50" r="4" fill="var(--gold)"/><rect x="20" y="15" width="35" height="20" rx="2" fill="var(--navy)"/><text x="37" y="28" font-family="serif" font-size="9" fill="var(--gold)" text-anchor="middle" font-weight="700">ROI</text><line x1="30" y1="90" x2="195" y2="90" stroke="var(--border)" stroke-width=".8"/><line x1="30" y1="15" x2="30" y2="90" stroke="var(--border)" stroke-width=".8"/></svg>
+        </div>
+        <h3 class="svc-name">Evaluare & Investiții</h3>
+        <p class="svc-desc">Analize de piață detaliate, rapoarte de evaluare și studii ROI pentru investiții imobiliare inteligente. Date reale, decizii corecte.</p>
+        <a href="#contact" class="svc-cta">Detalii <span aria-hidden="true">→</span></a>
+      </div>
+      <!-- Service 6 -->
+      <div class="svc reveal">
+        <div class="svc-illus" aria-hidden="true">
+          <svg viewBox="0 0 220 110" fill="none"><rect x="30" y="20" width="160" height="80" rx="4" fill="var(--warm)" stroke="var(--border)" stroke-width="1"/><rect x="42" y="32" width="136" height="10" rx="2" fill="var(--navy)" opacity=".2"/><rect x="42" y="48" width="100" height="8" rx="2" fill="var(--navy)" opacity=".12"/><rect x="42" y="62" width="120" height="8" rx="2" fill="var(--navy)" opacity=".1"/><rect x="42" y="76" width="80" height="8" rx="2" fill="var(--navy)" opacity=".12"/><circle cx="162" cy="75" r="22" fill="rgba(139,92,246,0.12)" stroke="#7c3aed" stroke-width="1.2"/><path d="M152 75h20M162 65v20" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" opacity=".5"/><path d="M155 68l14 14M169 68l-14 14" stroke="white" stroke-width=".5"/><rect x="152" y="72" width="20" height="6" rx="1" fill="#7c3aed" opacity=".2"/><path d="M158 75h8" stroke="#7c3aed" stroke-width="2" stroke-linecap="round"/><path d="M162 71v8" stroke="#7c3aed" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <h3 class="svc-name">Asistență Juridică</h3>
+        <p class="svc-desc">Parteneriat cu notari și avocați specializați. Verificăm toate actele, efectuăm due-diligence complet și finalizăm tranzacțiile în deplină siguranță.</p>
+        <a href="#contact" class="svc-cta">Detalii <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ CHECKLIST ══════ -->
+<section id="checklist" class="section" aria-labelledby="cl-title">
+  <div class="container">
+    <div class="section-tag reveal" aria-hidden="true">Ghiduri Practice</div>
+    <h2 class="section-title reveal" id="cl-title">Checklist-uri pentru <em>fiecare situație</em></h2>
+    <p class="section-sub reveal">Folosește aceste liste interactive înainte de orice decizie imobiliară. Bifează fiecare punct pe măsură ce îl verifici.</p>
+
+    <!-- TABS -->
+    <div class="cl-tabs" role="tablist" aria-label="Tipuri de tranzacție">
+      <button class="cl-tab active" role="tab" aria-selected="true" aria-controls="panel-cumparare" onclick="switchTab(this,'cumparare')">
+        <span class="tab-icon" aria-hidden="true">🏠</span>
+        <div><div>Cumpărare</div><span class="tab-label">pentru locuit</span></div>
+      </button>
+      <button class="cl-tab" role="tab" aria-selected="false" aria-controls="panel-investitie" onclick="switchTab(this,'investitie')">
+        <span class="tab-icon" aria-hidden="true">📈</span>
+        <div><div>Cumpărare</div><span class="tab-label">pentru investiție</span></div>
+      </button>
+      <button class="cl-tab" role="tab" aria-selected="false" aria-controls="panel-proprietar" onclick="switchTab(this,'proprietar')">
+        <span class="tab-icon" aria-hidden="true">🔑</span>
+        <div><div>Proprietar</div><span class="tab-label">vrei să închiriezi</span></div>
+      </button>
+      <button class="cl-tab" role="tab" aria-selected="false" aria-controls="panel-chirias" onclick="switchTab(this,'chirias')">
+        <span class="tab-icon" aria-hidden="true">🏡</span>
+        <div><div>Chiriaș</div><span class="tab-label">ce să verifici</span></div>
+      </button>
+    </div>
+
+    <!-- Progress -->
+    <div class="cl-progress-wrap" id="cl-progress">
+      <div class="cl-progress-bar-outer"><div class="cl-progress-bar" id="prog-bar" style="width:0%"></div></div>
+      <div class="cl-progress-text" id="prog-text">0 / 0 bifate</div>
+      <button class="cl-reset" onclick="resetChecklist()">↺ Reset</button>
+      <button class="cl-export-pdf" onclick="exportChecklistPDF()">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2" y="1" width="9" height="12" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M5 1v3h5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 9l2.5 2.5M11 11.5L13.5 9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="4.5" y1="7" x2="9.5" y2="7" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><line x1="4.5" y1="9.5" x2="8" y2="9.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+        Exportă PDF
+      </button>
+    </div>
+
+    <!-- PANEL: CUMPĂRARE PENTRU LOCUIT -->
+    <div class="cl-panel active" id="panel-cumparare" role="tabpanel">
+      <div class="cl-group">
+        <div class="cl-group-header"><span class="gh-icon">📍</span><h4>Localizare & Zonă</h4><span class="gh-count">5 itemi</span></div>
+        <div class="cl-items">
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Accesibilitate transport în comun și parcări</div><div class="cl-item-sub">Verifică distanța față de stații metrou, autobuz, timp de deplasare la locul de muncă</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Școli, grădinițe, spitale în apropiere</div><div class="cl-item-sub">Esențial dacă ai sau planifici copii. Verifică calificativele școlilor din circumscripție</div></div><span class="cl-item-badge badge-imp">Important</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Nivelul de zgomot și poluare (zi + noapte)</div><div class="cl-item-sub">Vizitează zona la ore diferite — dimineața, seara și în weekend</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Planuri urbanistice și construcții viitoare</div><div class="cl-item-sub">Consultă Planul Urbanistic General (PUG) al localității pentru a evita surprize</div></div><span class="cl-item-badge badge-urg">Urgent</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Siguranța cartierului și iluminat public</div><div class="cl-item-sub">Consultă statistici ale poliției locale, vizitează zona noaptea</div></div></div>
+        </div>
+      </div>
+      <div class="cl-group">
+        <div class="cl-group-header"><span class="gh-icon">🏗</span><h4>Starea Tehnică a Imobilului</h4><span class="gh-count">6 itemi</span></div>
+        <div class="cl-items">
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Expertiza tehnică a structurii (risc seismic)</div><div class="cl-item-sub">Solicită expertiza unui inginer constructor. Clădirile cu bulină roșie sau galbenă sunt risc crescut</div></div><span class="cl-item-badge badge-urg">Urgent</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Instalații electrice, sanitare, termice</div><div class="cl-item-sub">Verifică vârsta instalațiilor, existența CT propriu sau centrală de bloc, presiunea apei</div></div><span class="cl-item-badge badge-imp">Important</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Umiditate, mucegai, infiltrații</div><div class="cl-item-sub">Verifică colțurile, subsolul, podul. Cere vizionare pe ploaie. Costurile remedierilor sunt mari</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Certificat de performanță energetică (EPC)</div><div class="cl-item-sub">Minim clasa C. Clasa A și B înseamnă facturi mult mai mici la utilități</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Starea acoperișului și a fațadei</div><div class="cl-item-sub">Cine suportă costurile de reabilitare? Verifică dacă există fond de reparații la asociație</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Suprafața reală vs. suprafața din acte</div><div class="cl-item-sub">Măsoară personal sau angajează un topograf. Discrepanțele sunt frecvente mai ales la locuințe vechi</div></div><span class="cl-item-badge badge-tip">Sfat Pro</span></div>
+        </div>
+      </div>
+      <div class="cl-group">
+        <div class="cl-group-header"><span class="gh-icon">📋</span><h4>Situație Juridică & Acte</h4><span class="gh-count">5 itemi</span></div>
+        <div class="cl-items">
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Extras de carte funciară actualizat</div><div class="cl-item-sub">Solicită extras în ziua tranzacției. Verifică proprietari, sarcini, ipoteci, servituți</div></div><span class="cl-item-badge badge-urg">Urgent</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Istoricul de proprietate (lanț de titluri)</div><div class="cl-item-sub">Verifică toți proprietarii anteriori — risc de revendicări succesuale sau retrocedări</div></div><span class="cl-item-badge badge-jur">Juridic</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Datorii la asociație, utilități, stat</div><div class="cl-item-sub">Solicită adeverință fără datorii de la asociație. Verifică Direcția Fiscală local</div></div><span class="cl-item-badge badge-imp">Important</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Autorizații construcție pentru modificări</div><div class="cl-item-sub">Modificările neautorizate pot bloca vânzarea ulterioară sau pot atrage demolarea</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Dreptul de proprietate exclusivă pe teren</div><div class="cl-item-sub">Dacă e casă/vilă: terenul e în proprietate sau concesionat? Contractul de concesiune — termen?</div></div><span class="cl-item-badge badge-jur">Juridic</span></div>
+        </div>
+      </div>
+      <div class="cl-group">
+        <div class="cl-group-header"><span class="gh-icon">💰</span><h4>Aspecte Financiare</h4><span class="gh-count">4 itemi</span></div>
+        <div class="cl-items">
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Pre-aprobare credit ipotecar obținută</div><div class="cl-item-sub">Cunoaște-ți bugetul real înainte de a căuta. Include rata lunară + toate costurile creditului</div></div><span class="cl-item-badge badge-tip">Sfat Pro</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Toate costurile tranzacției calculate</div><div class="cl-item-sub">Notar (~1-2%), agent (2-4%), evaluare, cadastru, taxe, asigurare — adaugă 5-7% la prețul de cumpărare</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Evaluare independentă a proprietății</div><div class="cl-item-sub">Compară cu 5-10 proprietăți similare din zonă. Un evaluator autorizat ANEVAR costă 300-600 RON</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Fond de rezervă pentru renovări urgente</div><div class="cl-item-sub">Recomand minim 5-10% din prețul proprietății pentru cheltuieli neprevăzute în primul an</div></div><span class="cl-item-badge badge-tip">Sfat Pro</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: CUMPĂRARE INVESTIȚIE -->
+    <div class="cl-panel" id="panel-investitie" role="tabpanel">
+      <div class="cl-group">
+        <div class="cl-group-header"><span class="gh-icon">📊</span><h4>Analiza Rentabilității</h4><span class="gh-count">5 itemi</span></div>
+        <div class="cl-items">
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Randamentul brut și net calculat</div><div class="cl-item-sub">Randament brut = chirie anuală / preț × 100. Net = minus impozit (10%), cheltuieli, perioade goale. Minim 5-6% net</div></div><span class="cl-item-badge badge-urg">Esențial</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Rata de ocupare a zonei (vacancy rate)</div><div class="cl-item-sub">Câte proprietăți similare sunt libere în zonă? Perioade lungi fără chiriași distrug randamentul</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Prețul per mp față de piață</div><div class="cl-item-sub">Compară cu minim 20 de tranzacții similare. Un preț sub piață de 10-15% înseamnă câștig imediat</div></div><span class="cl-item-badge badge-tip">Sfat Pro</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Scenarii de exit clarificate</div><div class="cl-item-sub">Când și cum vei vinde? Piața de revânzare în zonă — lichidate sau blocate? Calculează câștigul la 5/10 ani</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Impactul fiscalității asupra rentabilității</div><div class="cl-item-sub">Impozit chirie 10%, impozit câștig capital 10% (sub 3 ani), TVA dacă ești PFA. Consultă un contabil</div></div><span class="cl-item-badge badge-jur">Fiscal</span></div>
+        </div>
+      </div>
+      <div class="cl-group">
+        <div class="cl-group-header"><span class="gh-icon">🏙</span><h4>Piața & Localizarea</h4><span class="gh-count">5 itemi</span></div>
+        <div class="cl-items">
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Cererea de chirie în zonă (target tenant)</div><div class="cl-item-sub">Studenți, tineri profesioniști, familii, expați — fiecare are nevoi diferite. Aliniază proprietatea cu cererea reală</div></div><span class="cl-item-badge badge-imp">Important</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Tendința prețurilor pe 5 ani în zonă</div><div class="cl-item-sub">Zona e în creștere, stabilă sau în declin? Proiecte de infrastructură anunțate (metrou, mall, spital)?</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Concurența (nr. proprietăți similare disponibile)</div><div class="cl-item-sub">Dacă în bloc sunt 20 de apartamente de închiriat, prețul tău va fi presat în jos</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Proximitate angajatori mari, universități, hub-uri</div><div class="cl-item-sub">Proprietățile lângă Timpuri Noi, Floreasca, Pipera au cerere constant ridicată</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Risc de supraîncălzire a pieței locale</div><div class="cl-item-sub">Prețurile au crescut accelerat recent? Cumperi la vârf sau există încă potențial de apreciere?</div></div><span class="cl-item-badge badge-tip">Sfat Pro</span></div>
+        </div>
+      </div>
+      <div class="cl-group">
+        <div class="cl-group-header"><span class="gh-icon">⚙</span><h4>Management & Operațional</h4><span class="gh-count">4 itemi</span></div>
+        <div class="cl-items">
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Strategia de administrare definită</div><div class="cl-item-sub">Self-management (consum timp) sau agenție (cost 8-12% chirie)? Calculeaza costul timpului tău</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Mobilare standard sau premium?</div><div class="cl-item-sub">Chiria lunară crește cu 15-25% la proprietate mobilată premium. ROI mobilare = ~18-24 luni</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Asigurare proprietate + răspundere civilă</div><div class="cl-item-sub">Asigurare obligatorie PAD (20 EUR/an) + asigurare facultativă (150-400 EUR/an). Nu sari peste asta</div></div><span class="cl-item-badge badge-imp">Important</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Cash flow lunar calculat realist</div><div class="cl-item-sub">Chirie - credit - cheltuieli comune - impozit - întreținere medie = câștig real lunar</div></div><span class="cl-item-badge badge-urg">Esențial</span></div>
+        </div>
+      </div>
+      <div class="cl-group">
+        <div class="cl-group-header"><span class="gh-icon">📋</span><h4>Due Diligence Juridic</h4><span class="gh-count">4 itemi</span></div>
+        <div class="cl-items">
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Proprietatea poate fi închiriată legal?</div><div class="cl-item-sub">Unele regulamente de condominiu sau regimuri juridice speciale restricționează închirierea</div></div><span class="cl-item-badge badge-jur">Juridic</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Structura achiziției (persoană fizică vs. firmă)</div><div class="cl-item-sub">Prin firmă: TVA deductibil, amortizare, deduceri cheltuieli. Prin PF: mai simplu, dar mai puțin optimizat fiscal</div></div><span class="cl-item-badge badge-jur">Fiscal</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Sarcini, ipoteci, litigii existente</div><div class="cl-item-sub">Extras carte funciară + verificare ECRIS (cazier judecătoresc proprietar) + Biroul Executorilor Judecătorești</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Antecontract cu clauze de protecție</div><div class="cl-item-sub">Include clauze penale, condiții suspensive (ex: obținere credit), termene clare de predare</div></div><span class="cl-item-badge badge-imp">Important</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: PROPRIETAR -->
+    <div class="cl-panel" id="panel-proprietar" role="tabpanel">
+      <div class="cl-group">
+        <div class="cl-group-header"><span class="gh-icon">📝</span><h4>Pregătirea Proprietății</h4><span class="gh-count">5 itemi</span></div>
+        <div class="cl-items">
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Evaluare corectă a chiriei de piață</div><div class="cl-item-sub">Cercetează minim 15-20 proprietăți similare pe Imobiliare.ro, Storia, OLX. Prețul real e cu 5-10% mai jos decât anunțurile</div></div><span class="cl-item-badge badge-urg">Esențial</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Fotografii profesionale ale proprietății</div><div class="cl-item-sub">Anunțurile cu foto profesionale primesc de 3x mai multe contacte și se închiriază cu 8-12% mai scump</div></div><span class="cl-item-badge badge-tip">Sfat Pro</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Inventarul complet și starea documentată</div><div class="cl-item-sub">Listează toate obiectele cu starea lor + fotografii. Semnată de ambele părți la predare. Evită dispute</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Verificarea și punerea în funcțiune a instalațiilor</div><div class="cl-item-sub">Centrală termică revizuită, instalație electrică verificată, sanitare fără scurgeri. Factura reviziei = protecție legală</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Certificat performanță energetică valabil</div><div class="cl-item-sub">Obligatoriu prin lege la închiriere. Cost: 250-400 RON. Valabil 10 ani. Amenda: 5.000 - 10.000 RON</div></div><span class="cl-item-badge badge-jur">Legal</span></div>
+        </div>
+      </div>
+      <div class="cl-group">
+        <div class="cl-group-header"><span class="gh-icon">🔍</span><h4>Selecția Chiriașilor</h4><span class="gh-count">5 itemi</span></div>
+        <div class="cl-items">
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Verificarea veniturilor (adeverință salariu, extras cont)</div><div class="cl-item-sub">Regula de aur: chiria să nu depășească 30% din venitul net lunar al chiriașului. Solicită documente, nu povești</div></div><span class="cl-item-badge badge-urg">Esențial</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Referințe de la proprietari anteriori</div><div class="cl-item-sub">Contactează fostul proprietar direct (nu numărul dat de chiriaș). Pune întrebări specifice despre îngrijire și plăți</div></div><span class="cl-item-badge badge-imp">Important</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Verificarea identității (CI, CNP)</div><div class="cl-item-sub">Copiază CI-ul, verifică online pe platforma ANAF că datele sunt corecte. Verifică pe Google numele</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Interviu față în față (nu telefonic)</div><div class="cl-item-sub">Comportamentul, întrebările și atitudinea în vizionare spun mai mult decât documentele. Ai la final un feeling — ascultă-l</div></div><span class="cl-item-badge badge-tip">Sfat Pro</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Garanție și condiții de returnare clare</div><div class="cl-item-sub">Standard: 1-3 chirii garanție. Specifică în contract exact condițiile de reținere (uzură normală vs. daune)</div></div></div>
+        </div>
+      </div>
+      <div class="cl-group">
+        <div class="cl-group-header"><span class="gh-icon">⚖</span><h4>Contractul de Închiriere</h4><span class="gh-count">4 itemi</span></div>
+        <div class="cl-items">
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Contract tip redactat de avocat sau notar</div><div class="cl-item-sub">Evită modelele de pe internet fără adaptare. Un contract solid costă 300-500 RON și te apără de probleme mari</div></div><span class="cl-item-badge badge-jur">Legal</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Clauze clare privind subînchirierea și animalele</div><div class="cl-item-sub">Precizează explicit dacă sunt interzise sau permise cu condiții. Tăcerea contractuală = permisiune implicită</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Înregistrarea contractului la ANAF</div><div class="cl-item-sub">Obligatoriu în 30 de zile. Amenda: 500-2.000 RON. Și mai important: fără înregistrare nu ai titlu executoriu</div></div><span class="cl-item-badge badge-urg">Legal</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Procedura de evacuare în contract</div><div class="cl-item-sub">Clauza notarială de executare directă (contract în formă autentică) elimină nevoia procesului de evacuare — economisește 6-12 luni</div></div><span class="cl-item-badge badge-tip">Sfat Pro</span></div>
+        </div>
+      </div>
+      <div class="cl-group">
+        <div class="cl-group-header"><span class="gh-icon">💼</span><h4>Fiscal & Financiar</h4><span class="gh-count">4 itemi</span></div>
+        <div class="cl-items">
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Declararea veniturilor din chirie (D212)</div><div class="cl-item-sub">Impozit 10% din venitul net. Depunere până la 25 Mai anual. Neplata: penalități + dosare penale în cazuri grave</div></div><span class="cl-item-badge badge-jur">Fiscal</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Asigurare proprietate actualizată</div><div class="cl-item-sub">Asigurarea trebuie să acopere și daunele produse de chiriași. Verifică polița — multe nu acoperă închirierile</div></div><span class="cl-item-badge badge-imp">Important</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Fond de rezervă pentru reparații urgente</div><div class="cl-item-sub">Rezervă lunar 5-10% din chirie pentru reparații neprevăzute (centrală, instalații, electrocasnice)</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Indexarea chiriei la inflație</div><div class="cl-item-sub">Include în contract clauza de indexare anuală (INSSE sau rata inflației). Mulți proprietari uită și pierd putere de cumpărare</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: CHIRIAȘ -->
+    <div class="cl-panel" id="panel-chirias" role="tabpanel">
+      <div class="cl-group">
+        <div class="cl-group-header"><span class="gh-icon">🏠</span><h4>Verificarea Proprietății</h4><span class="gh-count">6 itemi</span></div>
+        <div class="cl-items">
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Proprietarul e cu adevărat proprietarul?</div><div class="cl-item-sub">Solicită extrasul de carte funciară (poate fi descărcat de orice persoană de pe ancpi.ro). Fraudele de închiriere există!</div></div><span class="cl-item-badge badge-urg">Urgent</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Proprietatea e ipotecată sau urmărită silit?</div><div class="cl-item-sub">Extrasul de carte funciară arată sarcinile. O proprietate în executare silită poate fi evacuată cu tine în ea</div></div><span class="cl-item-badge badge-imp">Important</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Testarea instalațiilor (apă caldă, caldură, electrice)</div><div class="cl-item-sub">Deschide toate robinetele, testează priza de curent, verifică presiunea apei. Fă asta în vizionare, nu după</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Verificare mucegai (colțuri, baie, sub chiuvetă)</div><div class="cl-item-sub">Mucegaiul = probleme de sănătate + renovări costisitoare. Nu te lăsa convins că „a mai apărut o dată"</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Nivelul real al utilităților (solicită facturi anterioare)</div><div class="cl-item-sub">Cere facturi din sezonul rece și vara. O proprietate slab izolată poate dubla costurile de iarnă</div></div><span class="cl-item-badge badge-tip">Sfat Pro</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Verificarea vecinilor și a regulilor blocului</div><div class="cl-item-sub">Discută cu vecini din bloc despre liniște, curățenie, administrare. 5 minute de conversație = luni de liniște</div></div></div>
+        </div>
+      </div>
+      <div class="cl-group">
+        <div class="cl-group-header"><span class="gh-icon">📄</span><h4>Contractul — Ce să Verifici</h4><span class="gh-count">6 itemi</span></div>
+        <div class="cl-items">
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Durata contractului și condițiile de reziliere</div><div class="cl-item-sub">Termen minim recomandat: 12 luni. Preaviz de ieșire: 30-90 zile. Clauzele penale pentru reziliere anticipată</div></div><span class="cl-item-badge badge-urg">Citește cu atenție</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Cine plătește reparațiile și care sunt limita valorii</div><div class="cl-item-sub">Uzură normală = proprietar. Deteriorări = chiriaș. Reparații sub o sumă (ex: 200 RON) = chiriaș. Clarifică în scris</div></div><span class="cl-item-badge badge-imp">Important</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Condițiile de returnare a garanției</div><div class="cl-item-sub">Termenul de returnare (max 30 zile), ce se poate reține, procesul de soluționare dispute. Fii explicit — nu lăsa loc de interpretare</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Clauze privind modificările în locuință</div><div class="cl-item-sub">Poți bate un cui? Vopsi un perete? Monta rafturi? Clarifică ce e permis fără acordul prealabil al proprietarului</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Contractul e înregistrat la ANAF?</div><div class="cl-item-sub">Fără înregistrare, proprietarul nu plătește taxe (ilegal) și tu nu ai protecție legală deplină. Cere numărul de înregistrare</div></div><span class="cl-item-badge badge-jur">Legal</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Dreptul de acces al proprietarului</div><div class="cl-item-sub">Proprietarul NU poate intra fără acordul tău. Contractul trebuie să specifice notificarea prealabilă (minim 24-48h)</div></div><span class="cl-item-badge badge-tip">Dreptul tău</span></div>
+        </div>
+      </div>
+      <div class="cl-group">
+        <div class="cl-group-header"><span class="gh-icon">✍</span><h4>La Semnare & Predare Cheie</h4><span class="gh-count">4 itemi</span></div>
+        <div class="cl-items">
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Proces verbal de predare cu inventar detaliat</div><div class="cl-item-sub">Fotografiază TOTUL înainte de a muta bagajele. Data pe fotografii e dovada stării inițiale la eventuale dispute</div></div><span class="cl-item-badge badge-urg">Esențial</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Indexul contoarelor la data intrării</div><div class="cl-item-sub">Notează în procesul verbal indexul exact al contoarelor de apă, gaz, curent. Semnați amândoi</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Toate cheile primite (inclusiv intrare bloc)</div><div class="cl-item-sub">Numără și notează: uși apartament, subsol, poartă, cutie poștală. Cheile dublicate de proprietar = clauză în contract</div></div></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Notificarea asociației de proprietari</div><div class="cl-item-sub">Înregistrează-te la asociație cu datele tale. Obligatoriu legal în 30 zile. Primești dreptul de vot și acces la informații</div></div><span class="cl-item-badge badge-jur">Legal</span></div>
+        </div>
+      </div>
+      <div class="cl-group">
+        <div class="cl-group-header"><span class="gh-icon">🚨</span><h4>Semne de Alarmă — Red Flags</h4><span class="gh-count">3 itemi</span></div>
+        <div class="cl-items">
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Proprietarul refuză contractul scris sau grăbește semnarea</div><div class="cl-item-sub">„Handshake deal" sau „e mult de scris, ne înțelegem noi" = semnal de alarmă major. Pleacă politicos</div></div><span class="cl-item-badge badge-urg">🚨 Red Flag</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Prețul mult sub piață fără explicație clară</div><div class="cl-item-sub">Fraudele de închiriere folosesc prețuri atractive. Dacă e prea bine ca să fie adevărat — nu e adevărat</div></div><span class="cl-item-badge badge-urg">🚨 Red Flag</span></div>
+          <div class="cl-item" onclick="toggleItem(this)"><div class="cl-check"><span class="cl-check-mark">✓</span></div><div class="cl-item-text"><div class="cl-item-title">Proprietarul nu poate fi văzut în persoană sau evită vizionarea</div><div class="cl-item-sub">„Sunt în străinătate, cheile le primești după avans" = escrocherie clasică. Nu trimite niciodată bani fără a vedea proprietatea</div></div><span class="cl-item-badge badge-urg">🚨 Red Flag</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ TOP 20 ══════ -->
+<section id="top20" class="section" aria-labelledby="t20-title">
+  <div class="container" style="position:relative;z-index:1">
+    <div style="max-width:600px;margin-bottom:1rem">
+      <div class="section-tag reveal" aria-hidden="true">Ghid Complet</div>
+      <h2 class="section-title reveal" id="t20-title">Top 20 lucruri de ținut cont în <em>orice tranzacție</em></h2>
+      <p class="section-sub reveal" style="color:rgba(255,255,255,.4)">Înțelepciunea noastră din 350+ tranzacții, condensată în 20 de principii esențiale pe care le urmăm și pe care ți le recomandăm.</p>
+    </div>
+
+    <div class="top20-grid reveal">
+      <div class="tip-item"><div class="tip-num">01</div><div class="tip-body"><span class="tip-cat cat-piata">Piață</span><div class="tip-title">Niciodată nu cumpăra sub presiunea timpului</div><div class="tip-desc">„Altcineva e interesat" e cel mai vechi truc imobiliar. O proprietate bună la prețul corect nu dispare în 24h. Ia timp să gândești și să verifici.</div></div></div>
+      <div class="tip-item"><div class="tip-num">02</div><div class="tip-body"><span class="tip-cat cat-legal">Juridic</span><div class="tip-title">Extrasul de carte funciară — cerut mereu în ziua tranzacției</div><div class="tip-desc">Sarcinile, ipotecile și notările se pot adăuga overnight. Un extras vechi de o săptămână nu e suficient pentru o tranzacție sigură.</div></div></div>
+      <div class="tip-item"><div class="tip-num">03</div><div class="tip-body"><span class="tip-cat cat-fin">Financiar</span><div class="tip-title">Prețul de ofertă nu este prețul de tranzacție</div><div class="tip-desc">În România, negocierea medie este de 5-15% față de prețul cerut. Orice proprietate scoasă la vânzare are spațiu de negociere — cunoaște-l.</div></div></div>
+      <div class="tip-item"><div class="tip-num">04</div><div class="tip-body"><span class="tip-cat cat-tehnic">Tehnic</span><div class="tip-title">Verificarea structurală e obligatorie la clădiri vechi</div><div class="tip-desc">Bulina roșie sau galbenă nu apare pe anunț. Solicită expertiza unui inginer constructor — costă 300-800 RON și poate salva sute de mii.</div></div></div>
+      <div class="tip-item"><div class="tip-num">05</div><div class="tip-body"><span class="tip-cat cat-legal">Juridic</span><div class="tip-title">Antecontractul — arma ta de protecție</div><div class="tip-desc">Include condiții suspensive (aprobare credit, finalizare verificări juridice), clauze penale realiste și termene ferme. Redactat de avocat, nu copiat de pe net.</div></div></div>
+      <div class="tip-item"><div class="tip-num">06</div><div class="tip-body"><span class="tip-cat cat-piata">Piață</span><div class="tip-title">Zona contează mai mult decât apartamentul</div><div class="tip-desc">Cel mai bun apartament dintr-o zonă proastă va fi mereu greu de vândut și va pierde valoare. O locuință medie în zonă premium se revinde ușor și se apreciază constant.</div></div></div>
+      <div class="tip-item"><div class="tip-num">07</div><div class="tip-body"><span class="tip-cat cat-fin">Financiar</span><div class="tip-title">Calculează costul TOTAL al achiziției, nu doar prețul</div><div class="tip-desc">Notar, agent, evaluare, cadastru, taxe, renovare inițială = adaugă 8-12% la prețul proprietății. Mulți cumpărători rămân fără lichiditate după tranzacție.</div></div></div>
+      <div class="tip-item"><div class="tip-num">08</div><div class="tip-body"><span class="tip-cat cat-tehnic">Tehnic</span><div class="tip-title">Vizitează proprietatea la ore diferite și pe vreme rea</div><div class="tip-desc">O vizionare pe ploaie sau seara îți arată umiditatea, zgomotul, iluminatul, traficul — lucruri pe care vizionarea clasică de la prânz le ascunde perfect.</div></div></div>
+      <div class="tip-item"><div class="tip-num">09</div><div class="tip-body"><span class="tip-cat cat-neg">Negociere</span><div class="tip-title">Nu dezvălui niciodată bugetul maxim vânzătorului</div><div class="tip-desc">Odată ce știe cât poți plăti, negocierea se va opri acolo. Fă oferta pe baza valorii de piață, nu pe baza bugetului tău personal. Lasă marja vizibilă.</div></div></div>
+      <div class="tip-item"><div class="tip-num">10</div><div class="tip-body"><span class="tip-cat cat-legal">Juridic</span><div class="tip-title">Verifică istoricul complet de proprietate (min 10 ani)</div><div class="tip-desc">Proprietăți retrocedate, moșteniri contestate, partaje nefinalizate — riscuri reale în România. Un avocat poate verifica istoricul în 1-2 zile lucrătoare.</div></div></div>
+      <div class="tip-item"><div class="tip-num">11</div><div class="tip-body"><span class="tip-cat cat-fin">Financiar</span><div class="tip-title">Pre-aprobarea creditului = putere de negociere</div><div class="tip-desc">Un cumpărător cu pre-aprobare bancară e luat mai serios de vânzători. Poate negocia mai bine și poate închide tranzacții pe care alții le pierd din cauza finanțării.</div></div></div>
+      <div class="tip-item"><div class="tip-num">12</div><div class="tip-body"><span class="tip-cat cat-piata">Piață</span><div class="tip-title">Prețul per mp util, nu per mp construit</div><div class="tip-desc">Balcoanele, terasele și zidurile groase sunt incluse în mp construiți, dar nu îți aduc utilitate. Compară mereu prețul pe mp util pentru comparații corecte.</div></div></div>
+      <div class="tip-item"><div class="tip-num">13</div><div class="tip-body"><span class="tip-cat cat-legal">Juridic</span><div class="tip-title">Autorizațiile pentru modificări — obligatoriu de verificat</div><div class="tip-desc">Mansardele, extensiile și modificările structurale neautorizate sunt o bombă cu ceas. Pot bloca vânzarea ulterioară sau atrage demolarea pe cheltuiala ta.</div></div></div>
+      <div class="tip-item"><div class="tip-num">14</div><div class="tip-body"><span class="tip-cat cat-neg">Negociere</span><div class="tip-title">Folosește defectele ca argument de negociere, nu ca deal-breaker</div><div class="tip-desc">Dacă identifici probleme (instalații vechi, renovare necesară), cuantifică costul și scade-l din ofertă. Orice problemă e un avantaj de negociere dacă e gestionată corect.</div></div></div>
+      <div class="tip-item"><div class="tip-num">15</div><div class="tip-body"><span class="tip-cat cat-tehnic">Tehnic</span><div class="tip-title">Suprafața din acte ≠ suprafața reală</div><div class="tip-desc">Discrepanțele de 5-15% sunt frecvente în imobiliarele vechi românești. Măsoară personal sau angajează un topograf. 1 mp în București = 1.000-3.000 EUR diferență de preț.</div></div></div>
+      <div class="tip-item"><div class="tip-num">16</div><div class="tip-body"><span class="tip-cat cat-fin">Financiar</span><div class="tip-title">Randamentul net, nu cel brut, contează la investiții</div><div class="tip-desc">Randament brut 7% - impozit 10% - 1 lună goală anual - cheltuieli = randament net de 4.5-5%. Sub 4% net, investiția e mai slabă decât un depozit bancar bun.</div></div></div>
+      <div class="tip-item"><div class="tip-num">17</div><div class="tip-body"><span class="tip-cat cat-piata">Piață</span><div class="tip-title">Cumpără activ, nu reactiv</div><div class="tip-desc">Cei mai buni cumpărători nu caută o lună — ei monitorizează piața 6-12 luni, înțeleg prețurile reale și acționează rapid când apare oportunitatea corectă.</div></div></div>
+      <div class="tip-item"><div class="tip-num">18</div><div class="tip-body"><span class="tip-cat cat-legal">Juridic</span><div class="tip-title">Notarul este neutru — avocatul e de partea ta</div><div class="tip-desc">Notarul autentifică actele, nu te apără. Dacă tranzacția e complexă (moștenire, divorț, construcție), ai nevoie de avocatul tău personal care îți cunoaște interesul.</div></div></div>
+      <div class="tip-item"><div class="tip-num">19</div><div class="tip-body"><span class="tip-cat cat-neg">Negociere</span><div class="tip-title">Tăcerea e cel mai puternic instrument de negociere</div><div class="tip-desc">După ce faci o ofertă, taci. Primul care vorbește, pierde. Vânzătorii nervoși umplu tăcerea cu concesii. Antrenează-te să te simți confortabil cu pauza.</div></div></div>
+      <div class="tip-item"><div class="tip-num">20</div><div class="tip-body"><span class="tip-cat cat-fin">Financiar</span><div class="tip-title">Cel mai important cost: costul de oportunitate al așteptării</div><div class="tip-desc">Prețurile imobiliare din România au crescut în medie cu 6-8% anual în ultimul deceniu. Un an de așteptare „pentru prețuri mai bune" costă adesea mai mult decât se economisește.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ PROCESS ══════ -->
+<section id="process" class="section" aria-labelledby="proc-title">
+  <div class="container">
+    <div style="text-align:center;max-width:560px;margin-inline:auto">
+      <div class="section-tag reveal" style="justify-content:center" aria-hidden="true">Cum Lucrăm</div>
+      <h2 class="section-title reveal" id="proc-title">4 pași spre <em>proprietatea ta</em></h2>
+      <p class="section-sub reveal" style="margin-inline:auto;text-align:center">Un proces transparent și eficient, de la prima discuție până la mutarea cheilor în mână.</p>
+    </div>
+    <div class="process-steps">
+      <div class="process-connector" aria-hidden="true"></div>
+      <div class="pstep reveal"><div class="pstep-icon" aria-label="Pasul 1"><span class="pstep-n">1</span></div><h3 class="pstep-title">Consultație Gratuită</h3><p class="pstep-desc">Discutăm nevoile, bugetul și preferințele tale. Fără angajament, fără costuri ascunse.</p></div>
+      <div class="pstep reveal"><div class="pstep-icon" aria-label="Pasul 2"><span class="pstep-n">2</span></div><h3 class="pstep-title">Căutare & Selecție</h3><p class="pstep-desc">Identificăm proprietățile care se potrivesc profilului tău și organizăm vizionările.</p></div>
+      <div class="pstep reveal"><div class="pstep-icon" aria-label="Pasul 3"><span class="pstep-n">3</span></div><h3 class="pstep-title">Negociere & Verificare</h3><p class="pstep-desc">Negociem în avantajul tău și verificăm toate actele juridice și tehnice.</p></div>
+      <div class="pstep reveal"><div class="pstep-icon" aria-label="Pasul 4"><span class="pstep-n">4</span></div><h3 class="pstep-title">Finalizare & Cheie</h3><p class="pstep-desc">Te însoțim la notar, finalizăm formalitățile și predăm cheile cu zâmbetul pe buze.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ TESTIMONIALS ══════ -->
+<section id="testimonials" class="section" aria-labelledby="testi-title">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;margin-bottom:3.5rem">
+      <div>
+        <div class="section-tag reveal" aria-hidden="true">Clienți</div>
+        <h2 class="section-title reveal" id="testi-title">Ce spun cei care au <em>ales</em> ImoGuide</h2>
+      </div>
+      <p class="section-sub reveal">Satisfacția clienților noștri este cea mai bună dovadă a calității serviciilor pe care le oferim zi de zi.</p>
+    </div>
+    <div class="testi-grid">
+      <div class="tcard reveal"><div class="tcard-stars" aria-label="5 stele">★★★★★</div><p class="tcard-text">„ImoGuide a transformat o experiență pe care o anticipam stresantă într-un proces fluent și chiar plăcut. Am găsit apartamentul perfect în 3 săptămâni!"</p><div class="tcard-author"><div class="tcard-av" style="background:#1d4ed8" aria-hidden="true">AM</div><div><div class="tcard-name">Andreea Moldovan</div><div class="tcard-role">Cumpărătoare Apartament, București</div></div></div></div>
+      <div class="tcard reveal"><div class="tcard-stars" aria-label="5 stele">★★★★★</div><p class="tcard-text">„Am vândut proprietatea cu 12% peste prețul propus inițial. Expertiza în negociere a echipei ImoGuide este cu adevărat remarcabilă — recomand cu căldură."</p><div class="tcard-author"><div class="tcard-av" style="background:#059669" aria-hidden="true">CP</div><div><div class="tcard-name">Cristian Popa</div><div class="tcard-role">Vânzător Vilă, Snagov</div></div></div></div>
+      <div class="tcard reveal"><div class="tcard-stars" aria-label="5 stele">★★★★★</div><p class="tcard-text">„Ca investitor cu mai multe proprietăți, am nevoie de un partener de încredere. ImoGuide gestionează totul profesionist — evaluare, negociere, chiriași. Parteneriatul durează de 4 ani."</p><div class="tcard-author"><div class="tcard-av" style="background:#7c3aed" aria-hidden="true">RD</div><div><div class="tcard-name">Radu Dumitrescu</div><div class="tcard-role">Investitor Imobiliar, Cluj-Napoca</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ TEAM ══════ -->
+<section id="team" class="section" aria-labelledby="team-title">
+  <div class="container">
+    <div style="max-width:520px">
+      <div class="section-tag reveal" aria-hidden="true">Echipa</div>
+      <h2 class="section-title reveal" id="team-title">Oamenii din spatele <em>ImoGuide</em></h2>
+      <p class="section-sub reveal">Consultanți certificați, cu experiență reală în piața imobiliară românească și internațională.</p>
+    </div>
+    <div class="team-grid">
+      <div class="tmem reveal"><div class="tmem-top" style="background:linear-gradient(135deg,#0B1D35,#1d4ed8)"><div class="tmem-av" style="background:rgba(196,144,58,.25);border-color:rgba(196,144,58,.5)" aria-hidden="true">AP</div></div><div class="tmem-info"><div class="tmem-name">Alexandru Petre</div><div class="tmem-role">Fondator & CEO</div><p class="tmem-desc">12 ani experiență. Specialist în tranzacții premium și investiții imobiliare corporative.</p></div></div>
+      <div class="tmem reveal"><div class="tmem-top" style="background:linear-gradient(135deg,#1a2e1a,#059669)"><div class="tmem-av" style="background:rgba(196,144,58,.25);border-color:rgba(196,144,58,.5)" aria-hidden="true">MI</div></div><div class="tmem-info"><div class="tmem-name">Maria Ionescu</div><div class="tmem-role">Senior Consultant</div><p class="tmem-desc">Specializată în imobiliare rezidențiale de lux. Portofoliu activ de 80+ proprietăți.</p></div></div>
+      <div class="tmem reveal"><div class="tmem-top" style="background:linear-gradient(135deg,#2d1a4a,#7c3aed)"><div class="tmem-av" style="background:rgba(196,144,58,.25);border-color:rgba(196,144,58,.5)" aria-hidden="true">BV</div></div><div class="tmem-info"><div class="tmem-name">Bogdan Vasile</div><div class="tmem-role">Commercial RE</div><p class="tmem-desc">Expert spații comerciale și birouri. Clienți din Fortune 500 și startup-uri de succes.</p></div></div>
+      <div class="tmem reveal"><div class="tmem-top" style="background:linear-gradient(135deg,#2d1a1a,#dc2626)"><div class="tmem-av" style="background:rgba(196,144,58,.25);border-color:rgba(196,144,58,.5)" aria-hidden="true">LT</div></div><div class="tmem-info"><div class="tmem-name">Laura Toma</div><div class="tmem-role">Juridic & Compliance</div><p class="tmem-desc">Avocat specializat în drept imobiliar. Garantează securitatea fiecărei tranzacții.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ CTA ══════ -->
+<section id="cta" aria-labelledby="cta-title">
+  <div class="container">
+    <div style="position:relative;z-index:1;text-align:center">
+      <div class="section-tag reveal" style="justify-content:center" aria-hidden="true">Hai să Vorbim</div>
+      <h2 class="section-title reveal" id="cta-title">Gata să faci <em>pasul</em> următor?</h2>
+      <p class="section-sub reveal" style="margin-inline:auto;text-align:center">O consultație gratuită de 30 de minute cu un expert ImoGuide poate schimba complet perspectiva ta asupra pieței imobiliare.</p>
+      <div class="cta-btns reveal">
+        <button class="btn-primary" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Programează Consultația →</button>
+        <a href="tel:+40700000000" class="btn-outline">📞 +40 700 000 000</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ CONTACT ══════ -->
+<section id="contact" class="section" aria-labelledby="contact-title">
+  <div class="container">
+    <div class="contact-grid">
+      <div>
+        <div class="section-tag reveal" aria-hidden="true">Contact</div>
+        <h2 class="section-title reveal" id="contact-title">Suntem <em>aici</em> pentru tine</h2>
+        <p class="section-sub reveal">Completează formularul sau contactează-ne direct. Răspundem în maximum 2 ore în zilele lucrătoare.</p>
+        <div class="cinfo-item reveal"><div class="ci-icon" aria-hidden="true">📍</div><div><div class="ci-label">Adresă</div><div class="ci-val">Str. Victoriei 42, Sector 1<br>București, România</div></div></div>
+        <div class="cinfo-item reveal"><div class="ci-icon" aria-hidden="true">📞</div><div><div class="ci-label">Telefon</div><div class="ci-val"><a href="tel:+40700000000">+40 700 000 000</a></div></div></div>
+        <div class="cinfo-item reveal"><div class="ci-icon" aria-hidden="true">✉</div><div><div class="ci-label">Email</div><div class="ci-val"><a href="mailto:contact@imoguide.ro">contact@imoguide.ro</a></div></div></div>
+        <div class="cinfo-item reveal"><div class="ci-icon" aria-hidden="true">🕐</div><div><div class="ci-label">Program</div><div class="ci-val">Luni–Vineri: 9:00–18:00<br>Sâmbătă: 10:00–14:00</div></div></div>
+      </div>
+      <div class="cform reveal">
+        <h3 style="font-family:var(--serif);font-size:1.55rem;color:var(--navy);margin-bottom:.35rem;font-weight:600">Trimite-ne un mesaj</h3>
+        <p style="font-size:.82rem;color:var(--muted);margin-bottom:1.75rem;font-weight:300">Consultație gratuită · Răspuns garantat în 2 ore</p>
+        <form id="contact-form" onsubmit="handleForm(event)" novalidate>
+          <!--
+          ════════════════════════════════════════════════
+          CONFIGURARE — completează o singură valoare în submit.php:
+          $destinatar = 'formular@imoguide.ro';  (deja setat)
+          Plasează submit.php în același director cu imoguide-v2.3.html
+          ════════════════════════════════════════════════
+          -->
+
+          <!-- ── Honeypot: lăsat gol de oameni, completat de bots ── -->
+          <div class="hp-field" aria-hidden="true">
+            <label for="website">Website (nu completa)</label>
+            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+
+          <!-- ── Time check: setat de JS, verificat de PHP ── -->
+          <input type="hidden" id="_form_time" name="_form_time" value="">
+
+          <div class="frow">
+            <div class="fg"><label for="fn">Prenume *</label><input type="text" id="fn" name="prenume" placeholder="Ion" required autocomplete="given-name"></div>
+            <div class="fg"><label for="ln">Nume *</label><input type="text" id="ln" name="nume" placeholder="Popescu" required autocomplete="family-name"></div>
+          </div>
+          <div class="frow">
+            <div class="fg"><label for="em">Email *</label><input type="email" id="em" name="email" placeholder="ion@email.ro" required autocomplete="email"></div>
+            <div class="fg"><label for="ph">Telefon</label><input type="tel" id="ph" name="telefon" placeholder="+40 7xx xxx xxx" autocomplete="tel"></div>
+          </div>
+          <div class="fg">
+            <label for="sv">Serviciu dorit</label>
+            <select id="sv" name="serviciu"><option value="">— Selectează —</option><option>Consultanță Cumpărare</option><option>Consultanță Vânzare</option><option>Închirieri Rezidențiale</option><option>Imobiliare Comerciale</option><option>Evaluare & Investiții</option><option>Asistență Juridică</option></select>
+          </div>
+          <div class="fg"><label for="msg">Mesaj</label><textarea id="msg" name="mesaj" placeholder="Spune-ne mai multe despre nevoile tale..."></textarea></div>
+          <div class="fg-gdpr" id="gdpr-wrap">
+            <label class="gdpr-row">
+              <input type="checkbox" class="gdpr-cb" id="gdpr-cb" name="gdpr" value="1" required>
+              <span class="gdpr-label">
+                Am citit și sunt de acord cu <a href="#" onclick="openModal('privacy');return false">Politica de Confidențialitate</a> și cu prelucrarea datelor mele personale în scopul contactării de către ImoGuide. Înțeleg că pot retrage oricând acordul scriind la <strong>contact@imoguide.ro</strong>.
+              </span>
+            </label>
+            <div class="gdpr-required">⚠ Este necesar acordul tău pentru a trimite mesajul.</div>
+          </div>
+          <button type="submit" class="fsub" id="fsub-btn">Trimite Mesajul →</button>
+        </form>
+        <div id="form-ok" style="display:none;margin-top:1rem;padding:1.1rem 1.25rem;background:#d1fae5;border-radius:.65rem;color:#065f46;font-size:.88rem;font-weight:600;text-align:center;">
+          ✅ Mesajul a fost trimis! Te contactăm în maximum 2 ore.
+        </div>
+        <div id="form-err" style="display:none;margin-top:1rem;padding:1.1rem 1.25rem;background:#fee2e2;border-radius:.65rem;color:#991b1b;font-size:.88rem;font-weight:600;text-align:center;">
+          ❌ Eroare la trimitere. Vă rugăm să ne contactați direct la <strong>contact@imoguide.ro</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ FOOTER ══════ -->
+<footer role="contentinfo">
+  <div class="container">
+    <div class="footer-g">
+      <div class="footer-brand">
+        <div class="wordmark" style="font-size:1.4rem">imo<span>guide</span></div>
+        <p>Consultanță imobiliară de prestigiu. Alături de tine în fiecare decizie importantă privind proprietatea ta.</p>
+      </div>
+      <div class="fcol"><h5>Servicii</h5><ul><li><a href="#services">Consultanță Cumpărare</a></li><li><a href="#services">Consultanță Vânzare</a></li><li><a href="#services">Închirieri Rezidențiale</a></li><li><a href="#services">Imobiliare Comerciale</a></li><li><a href="#services">Evaluare & Investiții</a></li></ul></div>
+      <div class="fcol"><h5>Ghiduri</h5><ul><li><a href="#checklist">Checklist Cumpărare</a></li><li><a href="#checklist">Checklist Investiție</a></li><li><a href="#checklist">Ghid Proprietar</a></li><li><a href="#checklist">Ghid Chiriaș</a></li><li><a href="#top20">Top 20 Sfaturi</a></li></ul></div>
+      <div class="fcol"><h5>Contact</h5><ul><li><a href="tel:+40700000000">+40 700 000 000</a></li><li><a href="mailto:contact@imoguide.ro">contact@imoguide.ro</a></li><li><a href="#contact">Str. Victoriei 42, S1</a></li><li><a href="#contact">București, România</a></li></ul></div>
+    </div>
+    <div class="footer-bot">
+      <p>© 2025 ImoGuide · Toate drepturile rezervate · <a href="#" onclick="openModal('privacy');return false" style="color:rgba(255,255,255,.4)">Politică Confidențialitate</a> · <a href="#" onclick="openModal('terms');return false" style="color:rgba(255,255,255,.4)">Termeni & Condiții</a> · <a href="#" style="color:rgba(255,255,255,.3)">ANPC</a></p>
+      <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+        <button onclick="showCookiePrefs()" style="background:none;border:1px solid rgba(255,255,255,.12);border-radius:2rem;padding:.3rem .9rem;font-family:var(--sans);font-size:.7rem;font-weight:600;color:rgba(255,255,255,.4);cursor:pointer;transition:all var(--tr)" onmouseover="this.style.borderColor='rgba(196,144,58,.5)';this.style.color='rgba(196,144,58,.8)'" onmouseout="this.style.borderColor='rgba(255,255,255,.12)';this.style.color='rgba(255,255,255,.4)'">⚙ Preferințe cookies</button>
+        <div class="fsocial" aria-label="Rețele sociale">
+          <a href="#" class="fsoc" aria-label="Facebook">f</a>
+          <a href="#" class="fsoc" aria-label="Instagram">✦</a>
+          <a href="#" class="fsoc" aria-label="LinkedIn">in</a>
+          <a href="#" class="fsoc" aria-label="YouTube">▶</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════ SCROLL TO TOP ══════ -->
+<button id="scroll-top" aria-label="Înapoi sus" title="Înapoi sus"></button>
+
+<!-- ══════ COOKIE CONSENT BANNER ══════ -->
+<div id="cookie-banner" role="dialog" aria-label="Consimțământ cookies" aria-live="polite">
+  <div class="cb-inner">
+    <div class="cb-text">
+      <div class="cb-title">🍪 Folosim cookie-uri</div>
+      <div class="cb-desc">
+        Folosim cookie-uri esențiale pentru funcționarea site-ului și, cu acordul tău, cookie-uri analitice 
+        (Google Analytics) și de marketing (Meta Pixel) pentru a înțelege comportamentul vizitatorilor și 
+        a îmbunătăți experiența. Poți gestiona preferințele sau afla mai multe în 
+        <a href="#" onclick="openModal('privacy');return false">Politica de Confidențialitate</a>.
+      </div>
+    </div>
+    <div class="cb-actions">
+      <button class="cb-btn cb-manage" onclick="showCookiePrefs()">⚙ Gestionează</button>
+      <button class="cb-btn cb-reject" onclick="rejectCookies()">Refuz</button>
+      <button class="cb-btn cb-accept" onclick="acceptAllCookies()">Accept toate</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ COOKIE PREFERENCES PANEL ══════ -->
+<div id="cookie-prefs" role="dialog" aria-modal="true" aria-label="Preferințe cookies">
+  <div class="cp-inner">
+    <div class="cp-header">
+      <div class="cp-title">Preferințe Cookie-uri</div>
+      <button class="cp-close" onclick="hideCookiePrefs()" aria-label="Închide">✕</button>
+    </div>
+    <div class="cp-category">
+      <div class="cp-cat-row">
+        <span class="cp-cat-name">🔒 Cookie-uri Esențiale</span>
+        <label class="cp-toggle"><input type="checkbox" checked disabled><span class="cp-toggle-slider"></span></label>
+      </div>
+      <div class="cp-cat-desc">Necesare pentru funcționarea de bază a site-ului (navigare, formular de contact, preferințe cookie). Nu pot fi dezactivate. Nu stochează date cu caracter personal.</div>
+    </div>
+    <div class="cp-category">
+      <div class="cp-cat-row">
+        <span class="cp-cat-name">📊 Cookie-uri Analitice</span>
+        <label class="cp-toggle"><input type="checkbox" id="pref-analytics"><span class="cp-toggle-slider"></span></label>
+      </div>
+      <div class="cp-cat-desc">Google Analytics 4 — ne ajută să înțelegem cum folosești site-ul (pagini vizitate, timp petrecut, sursa traficului). Datele sunt anonimizate și agregate. Retenție: 26 luni.</div>
+    </div>
+    <div class="cp-category">
+      <div class="cp-cat-row">
+        <span class="cp-cat-name">🎯 Cookie-uri de Marketing</span>
+        <label class="cp-toggle"><input type="checkbox" id="pref-marketing"><span class="cp-toggle-slider"></span></label>
+      </div>
+      <div class="cp-cat-desc">Meta Pixel (Facebook/Instagram) — ne permite să măsurăm eficiența campaniilor publicitare și să afișăm reclame relevante pe rețelele sociale. Datele pot fi transferate în SUA (Meta Platforms Inc.).</div>
+    </div>
+    <div class="cp-actions">
+      <button class="cb-btn cb-reject" onclick="rejectCookies()" style="font-size:.77rem;padding:.55rem 1.1rem">Refuz tot</button>
+      <button class="cb-btn cb-accept" onclick="savePrefs()" style="font-size:.77rem;padding:.55rem 1.3rem">Salvează preferințele →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ MODAL: POLITICĂ CONFIDENȚIALITATE ══════ -->
+<div class="modal-overlay" id="modal-privacy" role="dialog" aria-modal="true" aria-labelledby="modal-privacy-title" onclick="closeModalOutside(event,'modal-privacy')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div>
+        <div class="modal-head-title" id="modal-privacy-title">Politica de Confidențialitate</div>
+        <div class="modal-head-sub">Ultima actualizare: Ianuarie 2025 · GDPR Conform</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('privacy')" aria-label="Închide">✕</button>
+    </div>
+    <div class="modal-body" id="privacy-content">
+      <!-- Content injected by JS -->
+    </div>
+    <div class="modal-foot">
+      <span class="modal-foot-note">© 2025 [IMOGUIDE SRL] · Toate drepturile rezervate</span>
+      <a href="confidentialitate.html" target="_blank" class="modal-ext-link">Deschide pagina completă ↗</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ MODAL: TERMENI ȘI CONDIȚII ══════ -->
+<div class="modal-overlay" id="modal-terms" role="dialog" aria-modal="true" aria-labelledby="modal-terms-title" onclick="closeModalOutside(event,'modal-terms')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div>
+        <div class="modal-head-title" id="modal-terms-title">Termeni și Condiții</div>
+        <div class="modal-head-sub">Ultima actualizare: Ianuarie 2025 · Drept Român Aplicabil</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('terms')" aria-label="Închide">✕</button>
+    </div>
+    <div class="modal-body" id="terms-content">
+      <!-- Content injected by JS -->
+    </div>
+    <div class="modal-foot">
+      <span class="modal-foot-note">© 2025 [IMOGUIDE SRL] · Toate drepturile rezervate</span>
+      <a href="termeni.html" target="_blank" class="modal-ext-link">Deschide pagina completă ↗</a>
+    </div>
+  </div>
+</div>
+
+
+<script>
+/* ─── Navbar scroll ─── */
+const nav=document.getElementById('nav');
+const onScroll=()=>{nav.classList.toggle('scrolled',window.scrollY>50)};
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* ─── Burger menu ─── */
+const hbg        = document.getElementById('hbg');
+const mobOverlay = document.getElementById('mob-overlay');
+function openMob(){
+  mobOverlay.classList.add('open');
+  hbg.classList.add('open');
+  hbg.setAttribute('aria-expanded','true');
+  document.body.style.overflow='hidden';
+}
+function closeMob(){
+  mobOverlay.classList.remove('open');
+  hbg.classList.remove('open');
+  hbg.setAttribute('aria-expanded','false');
+  document.body.style.overflow='';
+}
+hbg.addEventListener('click',()=> hbg.classList.contains('open') ? closeMob() : openMob());
+
+/* Close on click outside nav content (directly on overlay bg) */
+mobOverlay.addEventListener('click', e => {
+  if (e.target === mobOverlay) closeMob();
+});
+
+/* Swipe down to close */
+let _touchY0 = 0;
+mobOverlay.addEventListener('touchstart', e => { _touchY0 = e.touches[0].clientY; }, {passive:true});
+mobOverlay.addEventListener('touchend',   e => {
+  if (e.changedTouches[0].clientY - _touchY0 > 72) closeMob();
+}, {passive:true});
+
+/* Close on Escape */
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){
+    closeMob();
+    closeModal('privacy'); closeModal('terms');
+    document.body.style.overflow = '';
+  }
+});
+
+
+/* ─── Reveal on scroll ─── */
+const revEls=document.querySelectorAll('.reveal');
+const revObs=new IntersectionObserver((entries)=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting){
+      e.target.style.transitionDelay=(i%5)*0.07+'s';
+      e.target.classList.add('visible');
+      revObs.unobserve(e.target);
+    }
+  });
+},{threshold:0.1});
+revEls.forEach(el=>revObs.observe(el));
+
+/* ─── Smooth scroll ─── */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+});
+
+/* ─── Checklist tabs ─── */
+function switchTab(btn,panel){
+  document.querySelectorAll('.cl-tab').forEach(t=>{t.classList.remove('active');t.setAttribute('aria-selected','false')});
+  document.querySelectorAll('.cl-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');btn.setAttribute('aria-selected','true');
+  document.getElementById('panel-'+panel).classList.add('active');
+  updateProgress();
+}
+
+/* ─── Checklist toggle ─── */
+function toggleItem(el){
+  el.classList.toggle('checked');
+  updateProgress();
+}
+
+function updateProgress(){
+  const activePanel=document.querySelector('.cl-panel.active');
+  if(!activePanel)return;
+  const items=activePanel.querySelectorAll('.cl-item');
+  const done=activePanel.querySelectorAll('.cl-item.checked').length;
+  const pct=items.length?Math.round(done/items.length*100):0;
+  document.getElementById('prog-bar').style.width=pct+'%';
+  document.getElementById('prog-text').textContent=done+' / '+items.length+' bifate';
+}
+
+function resetChecklist(){
+  const activePanel=document.querySelector('.cl-panel.active');
+  if(!activePanel)return;
+  activePanel.querySelectorAll('.cl-item').forEach(i=>i.classList.remove('checked'));
+  updateProgress();
+}
+
+/* Init progress */
+updateProgress();
+
+/* ─── PDF Export (html2canvas → jsPDF, 2 grupe/pagină, footer pe fiecare) ─── */
+async function exportChecklistPDF() {
+  if (!window.jspdf)      { alert('Biblioteca PDF se încarcă, încearcă din nou.'); return; }
+  if (!window.html2canvas) { alert('html2canvas se încarcă, încearcă din nou.'); return; }
+
+  /* ── Meta ── */
+  const panel   = document.querySelector('.cl-panel.active');
+  const tab     = document.querySelector('.cl-tab.active');
+  const tabName = tab?.querySelector('div > div')?.textContent?.trim() || 'Checklist';
+  const tabSub  = tab?.querySelector('.tab-label')?.textContent?.trim() || '';
+  const heading = tabName + (tabSub ? ' — ' + tabSub : '');
+  const total   = panel.querySelectorAll('.cl-item').length;
+  const done    = panel.querySelectorAll('.cl-item.checked').length;
+  const pct     = total ? Math.round(done / total * 100) : 0;
+  const dateStr = new Date().toLocaleDateString('ro-RO',{day:'2-digit',month:'long',year:'numeric'});
+
+  /* ── Loading state ── */
+  const exportBtn = document.querySelector('.cl-export-pdf');
+  const origHTML  = exportBtn.innerHTML;
+  exportBtn.innerHTML = '<span style="font-size:.8rem">⏳ Se generează…</span>';
+  exportBtn.disabled  = true;
+
+  /* ── Shared HTML builders ── */
+  const dotGrid = Array(30).fill(0).map(()=>
+    `<div style="width:3px;height:3px;border-radius:50%;background:#C4903A;opacity:.55;"></div>`).join('');
+
+  const logoSVG = `<svg width="34" height="34" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M22 2L40 12V32L22 42L4 32V12Z" stroke="rgba(196,144,58,0.35)" stroke-width="1" fill="none"/>
+    <rect x="14" y="20" width="16" height="14" fill="none" stroke="white" stroke-width="1.5"/>
+    <path d="M11 21L22 12L33 21" stroke="#C4903A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="19" y="26" width="6" height="8" rx=".5" fill="#C4903A"/>
+    <rect x="15.5" y="21.5" width="3.5" height="3" rx=".3" fill="#C4903A" opacity=".7"/>
+    <rect x="25" y="21.5" width="3.5" height="3" rx=".3" fill="#C4903A" opacity=".7"/>
+    <circle cx="22" cy="10" r="2.5" fill="#C4903A"/>
+  </svg>`;
+
+  const logoSmallSVG = `<svg width="18" height="18" viewBox="0 0 44 44" fill="none">
+    <rect x="14" y="20" width="16" height="14" fill="none" stroke="white" stroke-width="1.6"/>
+    <path d="M11 21L22 12L33 21" stroke="#C4903A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="19" y="26" width="6" height="8" rx=".5" fill="#C4903A"/>
+    <circle cx="22" cy="10" r="2.5" fill="#C4903A"/>
+  </svg>`;
+
+  function buildHeader(isFirstPage, pageNum, totalPages) {
+    if (isFirstPage) {
+      return `
+      <!-- ── MAIN HEADER (page 1) ── -->
+      <div style="background:#0B1D35;padding:28px 44px 24px;position:relative;overflow:hidden;flex-shrink:0;">
+        <div style="position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;border:1px solid rgba(196,144,58,.1);pointer-events:none;"></div>
+        <div style="position:absolute;right:44px;top:16px;display:grid;grid-template-columns:repeat(6,1fr);gap:7px;pointer-events:none;">${dotGrid}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;position:relative;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div style="width:46px;height:46px;border:1px solid rgba(196,144,58,.35);border-radius:6px;display:flex;align-items:center;justify-content:center;background:rgba(196,144,58,.07);">${logoSVG}</div>
+            <div>
+              <div style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:#ffffff;letter-spacing:-.5px;line-height:1.05;">imo<span style="color:#C4903A;">guide</span></div>
+              <div style="font-family:'DM Sans',sans-serif;font-size:9px;font-weight:600;letter-spacing:.14em;color:rgba(155,178,215,.8);text-transform:uppercase;margin-top:3px;">Consultanță Imobiliară</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-family:'DM Sans',sans-serif;font-size:10px;font-weight:700;color:#C4903A;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px;">Checklist</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:#ffffff;line-height:1.25;max-width:250px;text-align:right;">${heading}</div>
+            <div style="font-family:'DM Sans',sans-serif;font-size:9.5px;color:rgba(155,178,215,.6);margin-top:5px;">${dateStr}</div>
+          </div>
+        </div>
+      </div>
+      <div style="height:3px;background:linear-gradient(90deg,#C4903A 0%,#D4A855 50%,#C4903A 100%);flex-shrink:0;"></div>
+      <!-- ── PROGRESS (page 1 only) ── -->
+      <div style="background:#F0E8DA;padding:15px 44px;display:flex;align-items:center;gap:20px;border-bottom:1px solid #E4DDD3;flex-shrink:0;">
+        <div style="flex:1;">
+          <div style="font-family:'DM Sans',sans-serif;font-size:10.5px;font-weight:700;color:#0B1D35;letter-spacing:.07em;text-transform:uppercase;margin-bottom:8px;">Progres: ${done} din ${total} bifate</div>
+          <div style="height:8px;background:#E4DDD3;border-radius:4px;overflow:hidden;">
+            <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#C4903A,#D4A855);border-radius:4px;min-width:${pct>0?'8px':'0'};"></div>
+          </div>
+        </div>
+        <div style="background:#0B1D35;border-radius:9px;padding:9px 16px;text-align:center;flex-shrink:0;box-shadow:0 4px 14px rgba(11,29,53,.25);">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:#C4903A;line-height:1;">${pct}%</div>
+          <div style="font-family:'DM Sans',sans-serif;font-size:8.5px;color:rgba(255,255,255,.45);font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-top:2px;">complet</div>
+        </div>
+      </div>`;
+    } else {
+      // Compact header for continuation pages
+      return `
+      <div style="background:#0B1D35;padding:14px 44px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:30px;height:30px;border:1px solid rgba(196,144,58,.3);border-radius:5px;display:flex;align-items:center;justify-content:center;background:rgba(196,144,58,.07);">${logoSmallSVG}</div>
+          <div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:#fff;">imo<span style="color:#C4903A;">guide</span></div>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-family:'DM Sans',sans-serif;font-size:9.5px;color:rgba(155,178,215,.6);">${heading}</div>
+          <div style="font-family:'DM Sans',sans-serif;font-size:8.5px;color:rgba(255,255,255,.2);margin-top:2px;">pagina ${pageNum} din ${totalPages}</div>
+        </div>
+      </div>
+      <div style="height:2.5px;background:linear-gradient(90deg,#C4903A,#D4A855 50%,#C4903A);flex-shrink:0;"></div>`;
+    }
+  }
+
+  function buildFooter(pageNum, totalPages) {
+    return `
+    <div style="background:#0B1D35;border-top:2px solid #C4903A;padding:13px 44px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div style="width:24px;height:24px;border:1px solid rgba(196,144,58,.3);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${logoSmallSVG}</div>
+        <span style="font-family:'DM Sans',sans-serif;font-size:10.5px;font-weight:700;color:rgba(196,144,58,.9);">imoguide.ro</span>
+        <span style="font-family:'DM Sans',sans-serif;font-size:10.5px;color:rgba(155,178,215,.45);">·</span>
+        <span style="font-family:'DM Sans',sans-serif;font-size:10.5px;color:rgba(155,178,215,.5);">contact@imoguide.ro</span>
+        <span style="font-family:'DM Sans',sans-serif;font-size:10.5px;color:rgba(155,178,215,.45);">·</span>
+        <span style="font-family:'DM Sans',sans-serif;font-size:10.5px;color:rgba(155,178,215,.5);">+40 700 000 000</span>
+        <span style="font-family:'DM Sans',sans-serif;font-size:10.5px;color:rgba(155,178,215,.45);">·</span>
+        <span style="font-family:'DM Sans',sans-serif;font-size:10.5px;color:rgba(155,178,215,.5);">Str. Victoriei 42, București</span>
+      </div>
+      <div style="font-family:'DM Sans',sans-serif;font-size:9.5px;color:rgba(255,255,255,.2);white-space:nowrap;margin-left:12px;">${pageNum} / ${totalPages}</div>
+    </div>`;
+  }
+
+  function buildGroup(grp) {
+    const gtitle = grp.querySelector('h4')?.textContent || '';
+    const gIcon  = grp.querySelector('.gh-icon')?.textContent || '';
+    const gItems = grp.querySelectorAll('.cl-item');
+    const gDone  = grp.querySelectorAll('.cl-item.checked').length;
+
+    let itemsHTML = '';
+    gItems.forEach((item, ii) => {
+      const checked = item.classList.contains('checked');
+      const title   = item.querySelector('.cl-item-title')?.textContent || '';
+      const sub     = item.querySelector('.cl-item-sub')?.textContent   || '';
+      const badgeEl = item.querySelector('.cl-item-badge');
+      const bLabel  = badgeEl?.textContent || '';
+      const bClass  = badgeEl?.className   || '';
+
+      let bs = 'background:#F3F4F6;color:#6B7280;';
+      if (bClass.includes('badge-urg')) bs = 'background:#fee2e2;color:#dc2626;';
+      else if (bClass.includes('badge-imp')) bs = 'background:#fef3c7;color:#b45309;';
+      else if (bClass.includes('badge-tip')) bs = 'background:#dbeafe;color:#1d4ed8;';
+      else if (bClass.includes('badge-jur')) bs = 'background:#ede9fe;color:#6d28d9;';
+
+      const rowBg = ii % 2 === 0 ? '#F9F6F1' : '#ffffff';
+      const lastBorder = ii === gItems.length - 1 ? 'none' : '1px solid #E4DDD3';
+
+      itemsHTML += `
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:10px 18px;background:${rowBg};border-bottom:${lastBorder};box-sizing:border-box;">
+          <div style="flex-shrink:0;margin-top:2px;width:19px;height:19px;border-radius:5px;border:2px solid ${checked?'#C4903A':'#C8C0B8'};background:${checked?'#C4903A':'transparent'};display:flex;align-items:center;justify-content:center;">
+            ${checked?`<svg width="10" height="8" viewBox="0 0 11 9" fill="none"><path d="M1 4L4.5 7.5L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`:''}
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:${checked?'400':'600'};color:${checked?'#9A97A8':'#0B1D35'};line-height:1.42;${checked?'text-decoration:line-through;text-decoration-color:#D4A855;':''}">${title}</div>
+            <div style="font-family:'DM Sans',sans-serif;font-size:11px;color:#7A7A8C;line-height:1.58;margin-top:3px;font-weight:300;">${sub}</div>
+          </div>
+          ${bLabel?`<div style="flex-shrink:0;font-family:'DM Sans',sans-serif;font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:20px;margin-top:1px;white-space:nowrap;letter-spacing:.03em;${bs}">${bLabel}</div>`:''}
+        </div>`;
+    });
+
+    return `
+      <div style="border-radius:11px;overflow:hidden;border:1.5px solid #E4DDD3;box-shadow:0 2px 8px rgba(11,29,53,.06);">
+        <div style="background:#0B1D35;padding:0 18px;display:flex;align-items:center;justify-content:space-between;min-height:44px;">
+          <div style="display:flex;align-items:center;gap:9px;">
+            <div style="width:3px;height:26px;background:#C4903A;border-radius:2px;flex-shrink:0;margin-left:-4px;"></div>
+            <span style="font-size:15px;line-height:1;">${gIcon}</span>
+            <span style="font-family:'Cormorant Garamond',serif;font-size:15.5px;font-weight:600;color:#ffffff;letter-spacing:-.01em;">${gtitle}</span>
+          </div>
+          <div style="background:rgba(196,144,58,.22);color:#D4A855;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.04em;">${gDone} / ${gItems.length}</div>
+        </div>
+        ${itemsHTML}
+      </div>`;
+  }
+
+  /* ── Gather all groups ── */
+  const groups = Array.from(panel.querySelectorAll('.cl-group'));
+
+  /* ── Pair groups into pages: 2 per page ── */
+  const pages = [];
+  for (let i = 0; i < groups.length; i += 2) {
+    pages.push(groups.slice(i, i + 2));
+  }
+  const totalPages = pages.length;
+
+  /* ── Render each page separately and capture ── */
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+
+  // A4: 794px wide at 96dpi → height = 794 * (297/210) = 1123px
+  const PAGE_W_PX = 794;
+  const PAGE_H_PX = Math.round(794 * 297 / 210); // 1123
+
+  try {
+    for (let pi = 0; pi < pages.length; pi++) {
+      const isFirst = pi === 0;
+      const pageGroups = pages[pi];
+
+      const groupsHTML = pageGroups.map(g => buildGroup(g)).join(
+        '<div style="height:16px;"></div>'
+      );
+
+      const pageHTML = `
+<div style="width:${PAGE_W_PX}px;min-height:${PAGE_H_PX}px;font-family:'DM Sans',sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  background:#F9F6F1;display:flex;flex-direction:column;">
+  ${buildHeader(isFirst, pi + 1, totalPages)}
+  <div style="flex:1;padding:22px 44px 18px;background:#F9F6F1;">
+    ${groupsHTML}
+  </div>
+  ${buildFooter(pi + 1, totalPages)}
+</div>`;
+
+      const wrap = document.createElement('div');
+      wrap.style.cssText = `position:fixed;left:-9999px;top:0;width:${PAGE_W_PX}px;z-index:-9999;visibility:visible;`;
+      wrap.innerHTML = pageHTML;
+      document.body.appendChild(wrap);
+
+      /* Let fonts settle on first page, less wait on subsequent */
+      await new Promise(r => setTimeout(r, isFirst ? 420 : 120));
+
+      const canvas = await html2canvas(wrap, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: false,
+        backgroundColor: '#F9F6F1',
+        width: PAGE_W_PX,
+        height: PAGE_H_PX,
+        logging: false,
+        imageTimeout: 0,
+      });
+
+      document.body.removeChild(wrap);
+
+      if (pi > 0) doc.addPage();
+
+      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      doc.addImage(imgData, 'JPEG', 0, 0, 210, 297);
+    }
+
+    const fname = `ImoGuide-Checklist-${tabName.replace(/[\s\/\\]+/g,'-')}-${new Date().toISOString().slice(0,10)}.pdf`;
+    doc.save(fname);
+
+  } catch (err) {
+    console.error('PDF export error:', err);
+    alert('Eroare la generarea PDF. Te rugăm să încerci din nou.');
+  } finally {
+    exportBtn.innerHTML = origHTML;
+    exportBtn.disabled  = false;
+  }
+}
+/* ─── Scroll to Top ─── */
+const scrollTopBtn = document.getElementById('scroll-top');
+
+window.addEventListener('scroll', () => {
+  scrollTopBtn.classList.toggle('visible', window.scrollY > 400);
+}, {passive:true});
+scrollTopBtn.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+
+/* ─── Form: AJAX POST → submit.php (honeypot + PHP mail) ─── */
+async function handleForm(e) {
+  e.preventDefault();
+
+  const form     = e.target;
+  const gdprCb   = document.getElementById('gdpr-cb');
+  const gdprWrap = document.getElementById('gdpr-wrap');
+  const btn      = document.getElementById('fsub-btn');
+  const okBox    = document.getElementById('form-ok');
+  const errBox   = document.getElementById('form-err');
+
+  /* ── 1. GDPR ── */
+  if (!gdprCb.checked) {
+    gdprWrap.classList.add('error');
+    gdprWrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  gdprWrap.classList.remove('error');
+
+  /* ── 2. Validare câmpuri obligatorii ── */
+  const reqFields = form.querySelectorAll('input[required], textarea[required]');
+  let valid = true;
+  reqFields.forEach(f => {
+    if (f.type === 'checkbox') return;
+    f.style.borderColor = '';
+    f.style.boxShadow   = '';
+    if (!f.value.trim()) {
+      f.style.borderColor = '#dc2626';
+      f.style.boxShadow   = '0 0 0 3px rgba(220,38,38,.12)';
+      if (valid) f.focus();
+      valid = false;
+    }
+  });
+  if (!valid) return;
+
+  /* ── 3. Loading state ── */
+  const origText    = btn.textContent;
+  btn.textContent   = '⏳ Se trimite…';
+  btn.disabled      = true;
+  btn.style.opacity = '.7';
+  okBox.style.display  = 'none';
+  errBox.style.display = 'none';
+
+  /* ── 4. POST → submit.php ── */
+  try {
+    const resp = await fetch('submit.php', {
+      method:  'POST',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      body:    new FormData(form),
+    });
+
+    let result;
+    try { result = await resp.json(); }
+    catch { result = { success: false, message: 'Răspuns invalid de la server.' }; }
+
+    if (result.success) {
+      form.reset();
+      /* resetăm și timestamp-ul honeypot */
+      const tf = document.getElementById('_form_time');
+      if (tf) tf.value = Date.now();
+      reqFields.forEach(f => { f.style.borderColor = ''; f.style.boxShadow = ''; });
+      btn.style.display   = 'none';
+      okBox.style.display = 'block';
+      okBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      setTimeout(() => {
+        btn.style.display  = '';
+        btn.textContent    = origText;
+        btn.disabled       = false;
+        btn.style.opacity  = '';
+        okBox.style.display = 'none';
+      }, 8000);
+    } else {
+      errBox.textContent   = '❌ ' + (result.message || 'Eroare la trimitere. Contactați-ne la contact@imoguide.ro');
+      errBox.style.display = 'block';
+      errBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      btn.textContent   = origText;
+      btn.disabled      = false;
+      btn.style.opacity = '';
+    }
+  } catch (err) {
+    console.error('Submit error:', err);
+    errBox.textContent   = '❌ Eroare de rețea. Contactați-ne direct la contact@imoguide.ro';
+    errBox.style.display = 'block';
+    errBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    btn.textContent   = origText;
+    btn.disabled      = false;
+    btn.style.opacity = '';
+  }
+}
+
+document.getElementById('gdpr-cb')?.addEventListener('change', function() {
+  document.getElementById('gdpr-wrap').classList.toggle('error', !this.checked);
+});
+/* Șterge bordajul roșu la editare */
+document.getElementById('contact-form')?.querySelectorAll('input,textarea').forEach(f => {
+  f.addEventListener('input', () => { f.style.borderColor = ''; f.style.boxShadow = ''; });
+});
+/* Setează timestamp-ul la încărcarea paginii (pentru time-check anti-bot) */
+(function() {
+  const tf = document.getElementById('_form_time');
+  if (tf) tf.value = Date.now();
+})();
+
+
+/* ═══════════════════════════════════
+   COOKIE CONSENT
+═══════════════════════════════════ */
+const COOKIE_KEY = 'ig_cookie_consent';
+
+function getCookieConsent(){ try{ return JSON.parse(localStorage.getItem(COOKIE_KEY)); }catch{ return null; } }
+function setCookieConsent(val){ localStorage.setItem(COOKIE_KEY, JSON.stringify(val)); }
+
+function applyConsent(prefs){
+  /* Analytics — Google Analytics 4 */
+  if(prefs.analytics){
+    if(!document.getElementById('ig-ga')){
+      const s1 = document.createElement('script');
+      s1.id  = 'ig-ga';
+      s1.src = 'https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX'; // ← înlocuiește cu ID-ul tău GA4
+      s1.async = true;
+      document.head.appendChild(s1);
+      window.dataLayer = window.dataLayer||[];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config','G-XXXXXXXXXX',{anonymize_ip:true}); // ← același ID
+      window.gtag = gtag;
+    }
+  } else {
+    /* Dacă userul revocă — ștergem cookies GA */
+    document.cookie.split(';').forEach(c=>{
+      const name = c.trim().split('=')[0];
+      if(name.startsWith('_ga')||name.startsWith('_gid')){
+        document.cookie = `${name}=; expires=Thu,01 Jan 1970 00:00:00 GMT; path=/`;
+      }
+    });
+  }
+  /* Marketing — Meta Pixel */
+  if(prefs.marketing){
+    if(!document.getElementById('ig-fbq')){
+      const s2 = document.createElement('script');
+      s2.id = 'ig-fbq';
+      s2.textContent = `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','XXXXXXXXXXXXXXX');fbq('track','PageView');`; // ← înlocuiește cu Pixel ID
+      document.head.appendChild(s2);
+    }
+  }
+}
+
+function showCookieBanner(){
+  const b = document.getElementById('cookie-banner');
+  b.style.display = 'block';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('show')));
+}
+function hideCookieBanner(){
+  const b = document.getElementById('cookie-banner');
+  b.classList.remove('show');
+  setTimeout(()=>b.style.display='none', 450);
+}
+
+function acceptAllCookies(){
+  const prefs = {decision:'accepted', analytics:true, marketing:true, ts: Date.now()};
+  setCookieConsent(prefs);
+  hideCookieBanner(); hideCookiePrefs();
+  applyConsent(prefs);
+}
+function rejectCookies(){
+  const prefs = {decision:'rejected', analytics:false, marketing:false, ts: Date.now()};
+  setCookieConsent(prefs);
+  hideCookieBanner(); hideCookiePrefs();
+  applyConsent(prefs);
+}
+function savePrefs(){
+  const prefs = {
+    decision: 'custom',
+    analytics: document.getElementById('pref-analytics').checked,
+    marketing: document.getElementById('pref-marketing').checked,
+    ts: Date.now()
+  };
+  setCookieConsent(prefs);
+  hideCookieBanner(); hideCookiePrefs();
+  applyConsent(prefs);
+}
+
+function showCookiePrefs(){
+  const saved = getCookieConsent();
+  document.getElementById('pref-analytics').checked = saved?.analytics || false;
+  document.getElementById('pref-marketing').checked = saved?.marketing || false;
+  const p = document.getElementById('cookie-prefs');
+  p.style.display = 'block';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('show')));
+}
+function hideCookiePrefs(){
+  const p = document.getElementById('cookie-prefs');
+  p.classList.remove('show');
+  setTimeout(()=>p.style.display='none', 400);
+}
+
+/* ── Init on load ── */
+(function initCookies(){
+  const saved = getCookieConsent();
+  /* Re-consent every 6 months */
+  const SIX_MONTHS = 6 * 30 * 24 * 60 * 60 * 1000;
+  if(!saved || (Date.now() - (saved.ts||0)) > SIX_MONTHS){
+    setTimeout(showCookieBanner, 900);
+  } else {
+    applyConsent(saved);
+  }
+})();
+
+/* ═══════════════════════════════════
+   LEGAL MODALS
+═══════════════════════════════════ */
+const PRIVACY_HTML = `
+<h2>1. Cine suntem</h2>
+<p><strong>[IMOGUIDE SRL]</strong>, cu sediul în Str. Victoriei 42, Sector 1, București, CUI: <strong>[CUI]</strong>, este operatorul datelor tale cu caracter personal în sensul Regulamentului (UE) 2016/679 (GDPR).</p>
+<p>Contact privind protecția datelor: <strong>contact@imoguide.ro</strong> · <strong>+40 700 000 000</strong></p>
+<div class="highlight-box">Nu avem un DPO desemnat formal, întrucât volumul de prelucrare nu impune această obligație. Orice solicitare legată de datele personale se adresează direct la adresa de email de mai sus.</div>
+
+<h2>2. Ce date colectăm și de ce</h2>
+<table class="info-table">
+  <tr><th>Categorie date</th><th>Scop</th><th>Temei juridic</th><th>Retenție</th></tr>
+  <tr><td>Nume, email, telefon (formular contact)</td><td>Răspuns la solicitare, consultanță imobiliară</td><td>Consimțământ (Art. 6(1)(a) GDPR)</td><td>3 ani de la ultimul contact</td></tr>
+  <tr><td>Date de navigare (IP, browser, pagini vizitate)</td><td>Analiză trafic, îmbunătățire site</td><td>Consimțământ — cookies analitice</td><td>26 luni (Google Analytics)</td></tr>
+  <tr><td>Date comportamentale (click-uri, conversii)</td><td>Măsurare eficiență campanii publicitare</td><td>Consimțământ — cookies marketing</td><td>180 zile (Meta Pixel)</td></tr>
+  <tr><td>Preferințe cookies</td><td>Respectarea consimțământului tău</td><td>Obligație legală (Art. 6(1)(c) GDPR)</td><td>6 luni</td></tr>
+</table>
+
+<h2>3. Cookie-uri</h2>
+<p>Site-ul folosește trei categorii de cookie-uri:</p>
+<ul>
+  <li><strong>Esențiale</strong> — necesare funcționării site-ului, nu necesită consimțământ</li>
+  <li><strong>Analitice</strong> — Google Analytics 4 (Google Ireland Ltd., Gordon House, Barrow Street, Dublin 4). Datele pot fi transferate în SUA în baza mecanismelor EU-US Data Privacy Framework. IP-urile sunt anonimizate.</li>
+  <li><strong>Marketing</strong> — Meta Pixel (Meta Platforms Ireland Ltd., 4 Grand Canal Square, Dublin 2). Datele pot fi transferate în SUA. Consultă <a href="https://www.facebook.com/privacy/policy/" target="_blank">Politica de confidențialitate Meta</a>.</li>
+</ul>
+<p>Poți revoca sau modifica consimțământul oricând prin butonul <strong>„⚙ Cookies"</strong> din subsolul site-ului sau ștergând cookie-urile din browser.</p>
+
+<h2>4. Cui transmitem datele</h2>
+<ul>
+  <li>Furnizori de servicii IT (hosting, email) — pe baza unor contracte de prelucrare date</li>
+  <li>Google LLC — Google Analytics (cu anonimizare IP)</li>
+  <li>Meta Platforms Inc. — Meta Pixel (doar cu consimțământ)</li>
+  <li>Autorități publice — când legea o impune</li>
+</ul>
+<p>Nu vindem, nu închiriem și nu cedăm datele tale unor terțe părți în scop comercial.</p>
+
+<h2>5. Drepturile tale</h2>
+<p>Conform GDPR, ai următoarele drepturi pe care le poți exercita gratuit scriind la <strong>contact@imoguide.ro</strong>:</p>
+<ul>
+  <li><strong>Dreptul de acces</strong> — să știi ce date deținem despre tine</li>
+  <li><strong>Dreptul la rectificare</strong> — să corectezi datele inexacte</li>
+  <li><strong>Dreptul la ștergere</strong> — „dreptul de a fi uitat"</li>
+  <li><strong>Dreptul la restricționarea prelucrării</strong></li>
+  <li><strong>Dreptul la portabilitatea datelor</strong></li>
+  <li><strong>Dreptul de opoziție</strong> — inclusiv față de prelucrarea în scop de marketing</li>
+  <li><strong>Retragerea consimțământului</strong> — oricând, fără a afecta prelucrările anterioare</li>
+</ul>
+<p>Dacă nu ești mulțumit de răspunsul nostru, ai dreptul de a depune o plângere la <strong>Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (ANSPDCP)</strong> — <a href="https://www.dataprotection.ro" target="_blank">www.dataprotection.ro</a>.</p>
+
+<h2>6. Securitate</h2>
+<p>Implementăm măsuri tehnice și organizatorice adecvate pentru protecția datelor: conexiune HTTPS, acces restricționat, politici interne de confidențialitate pentru angajați.</p>
+
+<h2>7. Modificări</h2>
+<p>Această politică poate fi actualizată periodic. Versiunea actuală are data indicată în antet. Modificările semnificative vor fi comunicate prin notificare pe site.</p>
+`;
+
+const TERMS_HTML = `
+<h2>1. Definiții și Acceptare</h2>
+<p><strong>[IMOGUIDE SRL]</strong> („ImoGuide", „noi") furnizează servicii de consultanță imobiliară și operează website-ul imoguide.ro („Site-ul"). Prin accesarea Site-ului sau utilizarea serviciilor noastre, accepți integral acești Termeni și Condiții.</p>
+<p>Dacă nu ești de acord, te rugăm să nu utilizezi Site-ul sau serviciile noastre.</p>
+
+<h2>2. Serviciile oferite</h2>
+<p>ImoGuide oferă servicii de consultanță în domeniul imobiliar, inclusiv:</p>
+<ul>
+  <li>Consultanță pentru cumpărarea și vânzarea proprietăților imobiliare</li>
+  <li>Intermediere pentru închirieri rezidențiale și comerciale</li>
+  <li>Evaluare și analiză de piață imobiliară</li>
+  <li>Asistență în procesul de documentare juridică (în parteneriat cu terți)</li>
+</ul>
+<div class="highlight-box">Informațiile publicate pe site (prețuri, randamente, statistici de piață) au caracter informativ și nu reprezintă consultanță financiară, fiscală sau juridică. Fiecare tranzacție imobiliară este unică și necesită analiză individualizată.</div>
+
+<h2>3. Obligațiile utilizatorului</h2>
+<p>Prin utilizarea Site-ului și a serviciilor ImoGuide, te angajezi:</p>
+<ul>
+  <li>Să furnizezi informații corecte și complete în formularul de contact</li>
+  <li>Să nu utilizezi Site-ul în scopuri ilegale sau frauduloase</li>
+  <li>Să nu reproduci, distribui sau modifici conținutul site-ului fără acordul scris al ImoGuide</li>
+  <li>Să nu interferezi cu funcționarea tehnică a Site-ului</li>
+</ul>
+
+<h2>4. Proprietate intelectuală</h2>
+<p>Toate elementele Site-ului (texte, logo-uri, ilustrații, cod sursă, structura checklist-urilor) sunt proprietatea exclusivă a [IMOGUIDE SRL] și sunt protejate prin legislația privind drepturile de autor. Reproducerea parțială sau integrală fără acordul scris prealabil este interzisă.</p>
+
+<h2>5. Limitarea răspunderii</h2>
+<p>ImoGuide depune toate diligențele pentru acuratețea informațiilor, dar nu garantează:</p>
+<ul>
+  <li>Că prețurile sau randamentele indicate reprezintă valorile actuale de tranzacționare</li>
+  <li>Disponibilitatea neîntreruptă a Site-ului</li>
+  <li>Că informațiile juridice publicate reflectă întotdeauna ultimele modificări legislative</li>
+</ul>
+<p>Răspunderea ImoGuide față de client este limitată la valoarea comisionului efectiv perceput în tranzacția în cauză.</p>
+
+<h2>6. Comisioane și plăți</h2>
+<p>Consultația inițială este <strong>gratuită și fără obligații</strong>. Comisionul pentru intermedierea unei tranzacții imobiliare se stabilește contractual, în scris, înainte de începerea colaborării, și se datorează doar la finalizarea cu succes a tranzacției, dacă nu se convine altfel.</p>
+
+<h2>7. Confidențialitate și date personale</h2>
+<p>Prelucrarea datelor personale ale clienților și vizitatorilor este reglementată prin <a href="#" onclick="openModal('privacy');return false">Politica de Confidențialitate</a>, care face parte integrantă din prezenții Termeni.</p>
+
+<h2>8. Legea aplicabilă și litigii</h2>
+<p>Prezenții Termeni sunt guvernați de dreptul român. Orice litigiu se va soluționa pe cale amiabilă în termen de 30 de zile. În caz de eșec, litigiile vor fi deduse instanțelor judecătorești competente din <strong>București, România</strong>.</p>
+<p>Consumatorii pot utiliza platforma europeană de soluționare online a litigiilor: <a href="https://ec.europa.eu/consumers/odr" target="_blank">ec.europa.eu/consumers/odr</a></p>
+
+<h2>9. Modificări</h2>
+<p>ImoGuide poate modifica acești Termeni oricând. Versiunea actualizată va fi publicată pe Site cu data reviziei. Continuarea utilizării Site-ului după publicarea modificărilor constituie acceptarea noilor Termeni.</p>
+
+<h2>10. Contact</h2>
+<p>Pentru orice întrebări privind acești Termeni: <strong>contact@imoguide.ro</strong> · <strong>+40 700 000 000</strong> · Str. Victoriei 42, Sector 1, București.</p>
+`;
+
+function openModal(type){
+  const id = type === 'privacy' ? 'modal-privacy' : 'modal-terms';
+  const contentId = type === 'privacy' ? 'privacy-content' : 'terms-content';
+  document.getElementById(contentId).innerHTML = type === 'privacy' ? PRIVACY_HTML : TERMS_HTML;
+  const overlay = document.getElementById(id);
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(type){
+  const id = type === 'privacy' ? 'modal-privacy' : 'modal-terms';
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+function closeModalOutside(e, id){
+  if(e.target === document.getElementById(id)) closeModal(id.replace('modal-',''));
+}
+
+
+</script>
+</body>
+</html>
